@@ -1,6 +1,6 @@
 # Is Volatility Rough?
 
-Group project, Advanced Derivatives (20245), Bocconi University, A.Y. 2026/27 (Prof. Claudio Tebaldi).
+Group project, Advanced Derivatives (20245), Bocconi University, A.Y. 2026/27
 
 We test the claim of Gatheral, Jaisson and Rosenbaum (2018) that the volatility of equity indices behaves like a
 fractional Brownian motion with Hurst exponent H around 0.1, using two independent data sets:
