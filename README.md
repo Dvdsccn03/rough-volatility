@@ -15,8 +15,8 @@ This repository contains everything needed to reproduce every figure and number 
 ## Quick start
 
 ```bash
-git clone <repo-url>
-cd is-volatility-rough
+git clone https://github.com/Dvdsccn03/rough-volatility.git
+cd rough-volatility
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
