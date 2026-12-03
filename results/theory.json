@@ -1,0 +1,14 @@
+{
+  "kappa": 2.0,
+  "half_life_days": 126.49936045219002,
+  "ratio_1w_1y_heston": 1.7392251147329305,
+  "ratio_1w_1y_rough": 4.857371691624451,
+  "kappa_for_ratio_4": 7.2142718416740435,
+  "half_life_days_for_ratio_4": 35.06919706614114,
+  "ratio_1d_1w_heston_at_that_kappa": 1.0399123858209025,
+  "best_heston_to_rough": {
+    "kappa": 6.5813631790317695,
+    "half_life_days": 38.44168966551401,
+    "error": 0.18517302317573073
+  }
+}
