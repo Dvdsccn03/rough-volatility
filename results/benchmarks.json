@@ -1,0 +1,532 @@
+{
+  "all": {
+    "n_month_ends": 348,
+    "median_expiries": 11.0,
+    "bic_share": {
+      "power law": 0.06321839080459771,
+      "Heston": 0.02586206896551724,
+      "two-factor Bergomi": 0.6379310344827587,
+      "rough + mean reversion": 0.27298850574712646
+    },
+    "error_median": {
+      "power law": 0.0483256956608538,
+      "Heston": 0.09268158731320378,
+      "two-factor Bergomi": 0.018990949072990055,
+      "rough + mean reversion": 0.02458303652490163
+    },
+    "n_oos": 186,
+    "oos_error_median": {
+      "power law": 0.1379398582854785,
+      "Heston": 0.2549343275290435,
+      "two-factor Bergomi": 0.1023139271953526,
+      "rough + mean reversion": 0.08171928363791617
+    },
+    "oos_bias_median": {
+      "power law": -0.11623090010188458,
+      "Heston": 0.24030164431163972,
+      "two-factor Bergomi": -0.0125057606291256,
+      "rough + mean reversion": -0.04290645623506324
+    },
+    "H_power_law_median": 0.1238666849932333,
+    "H_rough_mr_median": 0.2026833103426337,
+    "half_life_days_median": {
+      "Heston": 46.38783851332683,
+      "fast factor": 7.679614196123996,
+      "slow factor": 168.74508207477922,
+      "rough + mean reversion": 181.74966268113582
+    },
+    "power_law_beats_heston": 0.7758620689655172,
+    "oos_rough_mr_beats_two_factor": 0.5967741935483871,
+    "n_concavity": 223,
+    "share_concave": 0.9461883408071748
+  },
+  "by_period": {
+    "1996-2006": {
+      "n_month_ends": 124,
+      "median_expiries": 7.0,
+      "bic_share": {
+        "power law": 0.14516129032258066,
+        "Heston": 0.06451612903225806,
+        "two-factor Bergomi": 0.5967741935483871,
+        "rough + mean reversion": 0.1935483870967742
+      },
+      "error_median": {
+        "power law": 0.04289821740305669,
+        "Heston": 0.08456826622909994,
+        "two-factor Bergomi": 0.013946889317579925,
+        "rough + mean reversion": 0.022262622210843377
+      },
+      "n_oos": 0,
+      "oos_error_median": {
+        "power law": null,
+        "Heston": null,
+        "two-factor Bergomi": null,
+        "rough + mean reversion": null
+      },
+      "oos_bias_median": {
+        "power law": null,
+        "Heston": null,
+        "two-factor Bergomi": null,
+        "rough + mean reversion": null
+      },
+      "H_power_law_median": 0.11579643009244403,
+      "H_rough_mr_median": 0.18930074467456676,
+      "half_life_days_median": {
+        "Heston": 50.65070044184751,
+        "fast factor": 11.03267512379318,
+        "slow factor": 282.628975327407,
+        "rough + mean reversion": 218.45135951596168
+      },
+      "power_law_beats_heston": 0.717741935483871,
+      "n_concavity": 2,
+      "share_concave": 1.0
+    },
+    "2007-2015": {
+      "n_month_ends": 108,
+      "median_expiries": 11.0,
+      "bic_share": {
+        "power law": 0.037037037037037035,
+        "Heston": 0.0,
+        "two-factor Bergomi": 0.5370370370370371,
+        "rough + mean reversion": 0.42592592592592593
+      },
+      "error_median": {
+        "power law": 0.03844017549312928,
+        "Heston": 0.09913504895052475,
+        "two-factor Bergomi": 0.01749711845426158,
+        "rough + mean reversion": 0.023098623522590053
+      },
+      "n_oos": 70,
+      "oos_error_median": {
+        "power law": 0.12345134174532017,
+        "Heston": 0.3176013301509805,
+        "two-factor Bergomi": 0.10895199581145129,
+        "rough + mean reversion": 0.07741429566578295
+      },
+      "oos_bias_median": {
+        "power law": -0.10468394933978688,
+        "Heston": 0.2963763384939838,
+        "two-factor Bergomi": 0.059383382184499914,
+        "rough + mean reversion": -0.04245227793548917
+      },
+      "H_power_law_median": 0.11849179592756293,
+      "H_rough_mr_median": 0.18441982123056383,
+      "half_life_days_median": {
+        "Heston": 44.097277113671936,
+        "fast factor": 5.996958969804499,
+        "slow factor": 148.23116030353754,
+        "rough + mean reversion": 258.17005415280255
+      },
+      "power_law_beats_heston": 0.9259259259259259,
+      "oos_rough_mr_beats_two_factor": 0.6571428571428571,
+      "n_concavity": 105,
+      "share_concave": 0.9238095238095239
+    },
+    "2016-Jun 2022": {
+      "n_month_ends": 78,
+      "median_expiries": 30.0,
+      "bic_share": {
+        "power law": 0.0,
+        "Heston": 0.0,
+        "two-factor Bergomi": 0.7564102564102564,
+        "rough + mean reversion": 0.24358974358974358
+      },
+      "error_median": {
+        "power law": 0.05654437237635339,
+        "Heston": 0.10233851029554444,
+        "two-factor Bergomi": 0.022699953997956726,
+        "rough + mean reversion": 0.03149868410012377
+      },
+      "n_oos": 78,
+      "oos_error_median": {
+        "power law": 0.13890152673373865,
+        "Heston": 0.25351044389425686,
+        "two-factor Bergomi": 0.09842434788173762,
+        "rough + mean reversion": 0.0802291512228138
+      },
+      "oos_bias_median": {
+        "power law": -0.11669441310014256,
+        "Heston": 0.24050308175259505,
+        "two-factor Bergomi": -0.036553927919382626,
+        "rough + mean reversion": -0.029618040363389306
+      },
+      "H_power_law_median": 0.12145393054991696,
+      "H_rough_mr_median": 0.20206605909364797,
+      "half_life_days_median": {
+        "Heston": 37.5901122213309,
+        "fast factor": 5.705605329990917,
+        "slow factor": 118.57852094254199,
+        "rough + mean reversion": 150.43620016346324
+      },
+      "power_law_beats_heston": 0.8205128205128205,
+      "oos_rough_mr_beats_two_factor": 0.6025641025641025,
+      "n_concavity": 78,
+      "share_concave": 0.9743589743589743
+    },
+    "Jul 2022-2023": {
+      "n_month_ends": 18,
+      "median_expiries": 41.0,
+      "bic_share": {
+        "power law": 0.0,
+        "Heston": 0.0,
+        "two-factor Bergomi": 0.7222222222222222,
+        "rough + mean reversion": 0.2777777777777778
+      },
+      "error_median": {
+        "power law": 0.08521549129020545,
+        "Heston": 0.06681149727910388,
+        "two-factor Bergomi": 0.03398340805783455,
+        "rough + mean reversion": 0.03843397342212032
+      },
+      "n_oos": 18,
+      "oos_error_median": {
+        "power law": 0.2535662669151894,
+        "Heston": 0.13496775159063365,
+        "two-factor Bergomi": 0.11357243540896428,
+        "rough + mean reversion": 0.12163219906062597
+      },
+      "oos_bias_median": {
+        "power law": -0.21868062595927576,
+        "Heston": 0.09011604668571965,
+        "two-factor Bergomi": -0.0739691447306928,
+        "rough + mean reversion": -0.0900941152910397
+      },
+      "H_power_law_median": 0.26610189213092617,
+      "H_rough_mr_median": 0.42634174053971907,
+      "half_life_days_median": {
+        "Heston": 72.49987306533058,
+        "fast factor": 23.394444597348805,
+        "slow factor": 294.3420855607951,
+        "rough + mean reversion": 106.59461231065436
+      },
+      "power_law_beats_heston": 0.16666666666666666,
+      "oos_rough_mr_beats_two_factor": 0.5,
+      "n_concavity": 18,
+      "share_concave": 1.0
+    },
+    "2024-2025": {
+      "n_month_ends": 20,
+      "median_expiries": 44.0,
+      "bic_share": {
+        "power law": 0.0,
+        "Heston": 0.05,
+        "two-factor Bergomi": 0.9,
+        "rough + mean reversion": 0.05
+      },
+      "error_median": {
+        "power law": 0.04831198119966097,
+        "Heston": 0.09723131338189217,
+        "two-factor Bergomi": 0.01912627881398843,
+        "rough + mean reversion": 0.029022019103824355
+      },
+      "n_oos": 20,
+      "oos_error_median": {
+        "power law": 0.11134772078773059,
+        "Heston": 0.20521008273190888,
+        "two-factor Bergomi": 0.07785588120849263,
+        "rough + mean reversion": 0.08125931135350344
+      },
+      "oos_bias_median": {
+        "power law": -0.09816935674437645,
+        "Heston": 0.1933233990284885,
+        "two-factor Bergomi": -0.02880055382159212,
+        "rough + mean reversion": -0.05817745919283571
+      },
+      "H_power_law_median": 0.1621351483588323,
+      "H_rough_mr_median": 0.24709279956035274,
+      "half_life_days_median": {
+        "Heston": 45.47383229819806,
+        "fast factor": 7.169298199987548,
+        "slow factor": 191.91176821829015,
+        "rough + mean reversion": 177.6332952768925
+      },
+      "power_law_beats_heston": 0.7,
+      "oos_rough_mr_beats_two_factor": 0.45,
+      "n_concavity": 20,
+      "share_concave": 0.9
+    }
+  },
+  "local_H_median": {
+    "1996-2015": {
+      "7-30 days": 0.1709347467338736,
+      "1-3 months": 0.1567895784685988,
+      "3-12 months": 0.06821459051256723
+    },
+    "2016-2025": {
+      "7-30 days": 0.2674314126682265,
+      "1-3 months": 0.1419028683977724,
+      "3-12 months": 0.06035744503181828
+    }
+  },
+  "example": {
+    "day": "2025-03-31",
+    "n_expiries": 44,
+    "errors": {
+      "power law": 0.04542242326888037,
+      "Heston": 0.1060676789868575,
+      "two-factor Bergomi": 0.015670763526708046,
+      "rough + mean reversion": 0.022989795598401835
+    }
+  },
+  "robustness_window_1.0": {
+    "all": {
+      "n_month_ends": 348,
+      "median_expiries": 11.0,
+      "bic_share": {
+        "power law": 0.040229885057471264,
+        "Heston": 0.017241379310344827,
+        "two-factor Bergomi": 0.6982758620689655,
+        "rough + mean reversion": 0.2442528735632184
+      },
+      "error_median": {
+        "power law": 0.047218756575915066,
+        "Heston": 0.09008132789943527,
+        "two-factor Bergomi": 0.015047899899841939,
+        "rough + mean reversion": 0.022884207103103425
+      },
+      "n_oos": 176,
+      "oos_error_median": {
+        "power law": 0.14373534983585787,
+        "Heston": 0.24473090191445313,
+        "two-factor Bergomi": 0.08250649640918128,
+        "rough + mean reversion": 0.0892065715206801
+      },
+      "oos_bias_median": {
+        "power law": -0.12086595445520723,
+        "Heston": 0.2280804591043194,
+        "two-factor Bergomi": 0.0016179826432812282,
+        "rough + mean reversion": -0.05207029379170166
+      },
+      "H_power_law_median": 0.1232941715180571,
+      "H_rough_mr_median": 0.21159988927428325,
+      "half_life_days_median": {
+        "Heston": 45.54176432308979,
+        "fast factor": 8.49602392193912,
+        "slow factor": 173.46889566599367,
+        "rough + mean reversion": 184.5083872178576
+      },
+      "power_law_beats_heston": 0.7672413793103449,
+      "oos_rough_mr_beats_two_factor": 0.5113636363636364,
+      "n_concavity": 221,
+      "share_concave": 0.9592760180995475
+    },
+    "by_period": {
+      "1996-2006": {
+        "n_month_ends": 124,
+        "median_expiries": 7.0,
+        "bic_share": {
+          "power law": 0.0967741935483871,
+          "Heston": 0.04838709677419355,
+          "two-factor Bergomi": 0.6290322580645161,
+          "rough + mean reversion": 0.22580645161290322
+        },
+        "error_median": {
+          "power law": 0.04363207215137474,
+          "Heston": 0.07954431221746457,
+          "two-factor Bergomi": 0.013318879250442756,
+          "rough + mean reversion": 0.022407089994101122
+        },
+        "n_oos": 0,
+        "oos_error_median": {
+          "power law": null,
+          "Heston": null,
+          "two-factor Bergomi": null,
+          "rough + mean reversion": null
+        },
+        "oos_bias_median": {
+          "power law": null,
+          "Heston": null,
+          "two-factor Bergomi": null,
+          "rough + mean reversion": null
+        },
+        "H_power_law_median": 0.11342894234384068,
+        "H_rough_mr_median": 0.19856377982944523,
+        "half_life_days_median": {
+          "Heston": 49.910005772823396,
+          "fast factor": 10.647112936925954,
+          "slow factor": 239.16479193324255,
+          "rough + mean reversion": 221.50678391935054
+        },
+        "power_law_beats_heston": 0.717741935483871,
+        "n_concavity": 2,
+        "share_concave": 1.0
+      },
+      "2007-2015": {
+        "n_month_ends": 108,
+        "median_expiries": 11.0,
+        "bic_share": {
+          "power law": 0.018518518518518517,
+          "Heston": 0.0,
+          "two-factor Bergomi": 0.6851851851851852,
+          "rough + mean reversion": 0.2962962962962963
+        },
+        "error_median": {
+          "power law": 0.03811456192784923,
+          "Heston": 0.0925936631616547,
+          "two-factor Bergomi": 0.01222034131467925,
+          "rough + mean reversion": 0.01863825576064293
+        },
+        "n_oos": 60,
+        "oos_error_median": {
+          "power law": 0.14310603309305012,
+          "Heston": 0.3002264294476477,
+          "two-factor Bergomi": 0.09082592613133966,
+          "rough + mean reversion": 0.08505252770927474
+        },
+        "oos_bias_median": {
+          "power law": -0.11956867080266098,
+          "Heston": 0.27273600792927655,
+          "two-factor Bergomi": 0.05413568659675111,
+          "rough + mean reversion": -0.04703233420743144
+        },
+        "H_power_law_median": 0.10928261379885418,
+        "H_rough_mr_median": 0.1825667568680488,
+        "half_life_days_median": {
+          "Heston": 43.839327924910506,
+          "fast factor": 7.669786818938104,
+          "slow factor": 166.23038000731657,
+          "rough + mean reversion": 223.11496244635688
+        },
+        "power_law_beats_heston": 0.9351851851851852,
+        "oos_rough_mr_beats_two_factor": 0.55,
+        "n_concavity": 103,
+        "share_concave": 0.9514563106796117
+      },
+      "2016-Jun 2022": {
+        "n_month_ends": 78,
+        "median_expiries": 30.0,
+        "bic_share": {
+          "power law": 0.0,
+          "Heston": 0.0,
+          "two-factor Bergomi": 0.7692307692307693,
+          "rough + mean reversion": 0.23076923076923078
+        },
+        "error_median": {
+          "power law": 0.054157744113631154,
+          "Heston": 0.10023814144867324,
+          "two-factor Bergomi": 0.017153486694231654,
+          "rough + mean reversion": 0.02660260464526916
+        },
+        "n_oos": 78,
+        "oos_error_median": {
+          "power law": 0.13537870962231235,
+          "Heston": 0.2440111236178214,
+          "two-factor Bergomi": 0.07617629332882538,
+          "rough + mean reversion": 0.08224766976943917
+        },
+        "oos_bias_median": {
+          "power law": -0.11755475831142911,
+          "Heston": 0.23158517589567185,
+          "two-factor Bergomi": -0.019622247392565007,
+          "rough + mean reversion": -0.03492475954004627
+        },
+        "H_power_law_median": 0.13170629333154837,
+        "H_rough_mr_median": 0.21882355573229176,
+        "half_life_days_median": {
+          "Heston": 38.33660279679033,
+          "fast factor": 6.370983811402143,
+          "slow factor": 125.0480931489933,
+          "rough + mean reversion": 167.12619674192038
+        },
+        "power_law_beats_heston": 0.782051282051282,
+        "oos_rough_mr_beats_two_factor": 0.5256410256410257,
+        "n_concavity": 78,
+        "share_concave": 0.9743589743589743
+      },
+      "Jul 2022-2023": {
+        "n_month_ends": 18,
+        "median_expiries": 41.0,
+        "bic_share": {
+          "power law": 0.0,
+          "Heston": 0.0,
+          "two-factor Bergomi": 0.6666666666666666,
+          "rough + mean reversion": 0.3333333333333333
+        },
+        "error_median": {
+          "power law": 0.08710580523127487,
+          "Heston": 0.06067054113386769,
+          "two-factor Bergomi": 0.03133893422065464,
+          "rough + mean reversion": 0.03936763765550896
+        },
+        "n_oos": 18,
+        "oos_error_median": {
+          "power law": 0.25981938814836697,
+          "Heston": 0.12415809164642799,
+          "two-factor Bergomi": 0.13250950689853508,
+          "rough + mean reversion": 0.14455315477404582
+        },
+        "oos_bias_median": {
+          "power law": -0.213263560411809,
+          "Heston": 0.06081880176159786,
+          "two-factor Bergomi": -0.09614606088236166,
+          "rough + mean reversion": -0.11237624707751742
+        },
+        "H_power_law_median": 0.2846705554692005,
+        "H_rough_mr_median": 0.4396174903993351,
+        "half_life_days_median": {
+          "Heston": 80.72826947314174,
+          "fast factor": 25.90131594172954,
+          "slow factor": 256.37032242646495,
+          "rough + mean reversion": 114.67131920284663
+        },
+        "power_law_beats_heston": 0.16666666666666666,
+        "oos_rough_mr_beats_two_factor": 0.5,
+        "n_concavity": 18,
+        "share_concave": 1.0
+      },
+      "2024-2025": {
+        "n_month_ends": 20,
+        "median_expiries": 44.0,
+        "bic_share": {
+          "power law": 0.0,
+          "Heston": 0.0,
+          "two-factor Bergomi": 0.95,
+          "rough + mean reversion": 0.05
+        },
+        "error_median": {
+          "power law": 0.05133506746120507,
+          "Heston": 0.0923914381814207,
+          "two-factor Bergomi": 0.02063034861226438,
+          "rough + mean reversion": 0.031019733904914942
+        },
+        "n_oos": 20,
+        "oos_error_median": {
+          "power law": 0.1323522873283467,
+          "Heston": 0.18900723181942253,
+          "two-factor Bergomi": 0.07249040748161475,
+          "rough + mean reversion": 0.10674926284745646
+        },
+        "oos_bias_median": {
+          "power law": -0.104588127350213,
+          "Heston": 0.1722919406519465,
+          "two-factor Bergomi": -0.03702324145929152,
+          "rough + mean reversion": -0.08020302296430365
+        },
+        "H_power_law_median": 0.17869955860683936,
+        "H_rough_mr_median": 0.26157352177269233,
+        "half_life_days_median": {
+          "Heston": 48.490217750629924,
+          "fast factor": 8.812532306982657,
+          "slow factor": 253.91565196011965,
+          "rough + mean reversion": 168.19086326998254
+        },
+        "power_law_beats_heston": 0.65,
+        "oos_rough_mr_beats_two_factor": 0.35,
+        "n_concavity": 20,
+        "share_concave": 0.9
+      }
+    },
+    "local_H_median": {
+      "1996-2015": {
+        "7-30 days": 0.1753725039032869,
+        "1-3 months": 0.13598221880350564,
+        "3-12 months": 0.05683624459039069
+      },
+      "2016-2025": {
+        "7-30 days": 0.28581534396358654,
+        "1-3 months": 0.16017132053560337,
+        "3-12 months": 0.0659622896672222
+      }
+    }
+  }
+}
