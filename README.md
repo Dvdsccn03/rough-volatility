@@ -41,7 +41,7 @@ Python 3.10 or later. Figures are written to `figures/` (PDF for LaTeX, PNG for 
 code/        the analysis (see below)
 data/        the two data sets + where they come from (data/README.md)
 figures/     every figure of the report, PDF and PNG
-results/     every number quoted in the report (JSON) + skew_monthly.csv (cache of the 356 month-end fits)
+results/     every number quoted in the report (JSON) + skew_points.csv and skew_points_w10.csv (cache of the skew of every expiry at every month-end)
              + skew_points*.csv (cache of the skew of every expiry, Section 4.4) + benchmarks_monthly.csv
 report/      Is_Volatility_Rough.pdf (the report), rough_volatility.tex (LaTeX source)
 ```
