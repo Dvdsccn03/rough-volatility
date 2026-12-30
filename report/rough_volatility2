@@ -989,20 +989,20 @@ under $\mathbb P$, while $H$ should agree.
 
 %------------------------------------------------------------------------
 \subsection{The skew of a forward-variance model}\label{app:kernel}
-\paragraph{First-order skew.} Section~\ref{sec:benchmarks} uses the formula \eqref{eq:kernel}. Let $\xi_t(u)$ be the forward variance at time $t$ for date
+\paragraph{First-order skew.} Section~\ref{sec:benchmarks} uses the formula \eqref{eq:kernel}. Let $\zeta_t(u)$ be the forward variance at time $t$ for date
 $u$, and suppose that each forward variance responds to a shock through a kernel $K$,
 \begin{equation}\label{eq:fv}
-\frac{d\xi_t(u)}{\xi_t(u)}=\nu\,K(u-t)\,dW_t,\qquad d\langle W,Z\rangle_t=\rho\,dt,
+\frac{d\zeta_t(u)}{\zeta_t(u)}=\nu\,K(u-t)\,dW_t,\qquad d\langle W,Z\rangle_t=\rho\,dt,
 \end{equation}
 where $Z$ drives the index. Bergomi and Guyon (2012) expand the implied volatility in powers of the volatility of volatility. To first
 order, the at-the-money skew is
 \begin{equation}\label{eq:bg}
 \psi(\tau)\approx\frac{|C_\tau|}{2\,\hat\sigma_\tau^{3}\,\tau^{2}},\qquad
-C_\tau=\int_0^\tau\!dt\int_t^\tau\!du\;\frac{\E\left[d\log S_t\,d\xi_t(u)\right]}{dt},
+C_\tau=\int_0^\tau\!dt\int_t^\tau\!du\;\frac{\E\left[d\log S_t\,d\zeta_t(u)\right]}{dt},
 \end{equation}
-where $\hat\sigma_\tau^2\tau=\int_0^\tau\xi_0(u)\,du$ is the total variance to expiry and $C_\tau$ adds up the covariance between
-index returns and moves of the forward variances that matter for the option. With a flat initial curve, $\xi_0(u)=\sigma^2$, and to
-this order $\E[d\log S_t\,d\xi_t(u)]=\rho\,\sigma\cdot\nu\sigma^2K(u-t)\,dt$. Substituting $s=u-t$, the pairs $(t,u)$ with lag $s$
+where $\hat\sigma_\tau^2\tau=\int_0^\tau\zeta_0(u)\,du$ is the total variance to expiry and $C_\tau$ adds up the covariance between
+index returns and moves of the forward variances that matter for the option. With a flat initial curve, $\zeta_0(u)=\sigma^2$, and to
+this order $\E[d\log S_t\,d\zeta_t(u)]=\rho\,\sigma\cdot\nu\sigma^2K(u-t)\,dt$. Substituting $s=u-t$, the pairs $(t,u)$ with lag $s$
 fill an interval of length $\tau-s$, so
 \begin{equation}\label{eq:ctau}
 C_\tau=\rho\nu\sigma^3\int_0^\tau(\tau-s)\,K(s)\,ds
@@ -1012,7 +1012,7 @@ C_\tau=\rho\nu\sigma^3\int_0^\tau(\tau-s)\,K(s)\,ds
 which is \eqref{eq:kernel} with its constant. The level of volatility cancels, as in the heuristic \eqref{eq:heur}. The flat initial curve is the
 assumption, noted in Section~\ref{sec:heston}, that the current variance is close to its long-run level.
 
-\paragraph{Heston.} In Heston, $d\xi_t(u)=e^{-\kappa(u-t)}\,\xi\sqrt{v_t}\,dW_t$. With $v_t\approx\bar v$ this is \eqref{eq:fv} with
+\paragraph{Heston.} In Heston, where $\xi$ is the volatility of variance of \eqref{eq:hestonsde}, $d\zeta_t(u)=e^{-\kappa(u-t)}\,\xi\sqrt{v_t}\,dW_t$. With $v_t\approx\bar v$ this is \eqref{eq:fv} with
 $K(s)=e^{-\kappa s}$ and $\nu=\xi/\bar\sigma$. The integral is
 $\int_0^\tau(\tau-s)e^{-\kappa s}ds=\tau/\kappa-(1-e^{-\kappa\tau})/\kappa^2$, so \eqref{eq:ctau} gives
 \begin{equation}\label{eq:hestonB}
@@ -1026,8 +1026,10 @@ $\int_0^\tau(\tau-s)s^{a-1}ds=\tau^{a+1}\left(\tfrac1a-\tfrac1{a+1}\right)=\tau^
 \begin{equation}\label{eq:plB}
 \psi(\tau)\approx\frac{|\rho|\,\nu}{2\,a(a+1)}\;\tau^{H-1/2},
 \end{equation}
-the power law \eqref{eq:reg2}. The derivation requires $a>0$, that is $H>-\tfrac12$; values of $H$ between $-\tfrac12$ and $0$, which occur in
-seven month-ends of Section~\ref{sec:months}, give a valid kernel but not a Hurst exponent of an fBm.
+the power law \eqref{eq:reg2}. The integral converges for $a>0$, that is $H>-\tfrac12$, but the model \eqref{eq:fv} itself exists only for $H>0$: the
+variance of a shock, $\nu^2\int_0^\tau K(s)^2ds=\nu^2\int_0^\tau s^{2H-1}ds$, is finite only if $2H>0$. At $H=0$ the skew falls like
+$\tau^{-1/2}$, the steepest decline such a model can produce. The seven month-ends of Section~\ref{sec:months} with a slightly negative
+estimate therefore describe a skew that no model of this kind generates, which is why the report treats them as imprecise estimates.
 
 \paragraph{A power law as a mixture of exponentials.} Section~\ref{sec:benchmarks} uses the identity
 \begin{equation}\label{eq:mixture}
