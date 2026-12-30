@@ -1,0 +1,1110 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext,newpxmath}
+\linespread{1.08}
+\usepackage{amsmath}
+\usepackage{booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\definecolor{headblue}{HTML}{1F3D7A}
+\usepackage[labelfont={color=headblue,bf},font={small},labelsep=period,margin=0.5cm]{caption}
+\usepackage[section]{placeins}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=headblue,urlcolor=headblue,citecolor=headblue}
+\graphicspath{{figures/}{../figures/}}
+
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\titleformat{\section}{\Large\color{headblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\itshape\color{headblue}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{22pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+\newcommand{\sectionbreak}{\clearpage}   % every section starts on a new page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\itshape Is Volatility Rough?}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\bib}[1]{\par\hangindent=1.4em\hangafter=1 #1\par\vspace{4pt}}
+
+\begin{document}
+
+%======================================================================== title
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\large Bocconi University\par}
+\vspace{4pt}
+{Advanced Derivatives (20245) \enspace$\cdot$\enspace Group Project\par}
+\vspace{3cm}
+{\fontsize{30}{36}\selectfont\color{headblue} Is Volatility Rough?\par}
+\vspace{0.8cm}
+{\Large\itshape Evidence from S\&P\,500 Realized Volatility\\[3pt] and the SPX Option Skew\par}
+\vspace{3cm}
+{\large Giacomo Casalena \quad Fabio Ceccarelli \quad Riccardo Giovanni Corradi\\[5pt]
+Charles Fox \quad Arthur Gere \quad Davide Saccone\par}
+\vspace{1.2cm}
+{Professor Claudio Tebaldi\par}
+\vfill
+{Academic Year 2026/27\par}
+\vspace{1cm}
+\end{titlepage}
+
+%======================================================================== abstract + contents
+\begin{center}{\Large\color{headblue} Summary}\end{center}
+\vspace{4pt}
+\noindent
+In the stochastic-volatility models studied in the course, such as Heston's, volatility is driven by a Brownian
+motion. Gatheral, Jaisson and Rosenbaum (2018) argue instead that the volatility of equity indices behaves like a fractional
+Brownian motion with a Hurst exponent $H$ close to $0.1$, far below the Brownian value of $0.5$: volatility is \emph{rough}. We
+test this claim on the S\&P\,500 with two sources of data, the history of the index and the prices of its options.
+From the defining property of the fractional Brownian motion we derive three predictions, each of which can be checked with a
+single regression or a single statistic.
+
+The history of the index is consistent with the claim. In 5,079 days of realized volatility (2000--2020), the mean squared change of
+log-volatility grows with the horizon $\Delta$ as $\Delta^{0.29}$, which gives $\hat H=0.145$ with a standard error of about $0.009$. Two checks agree with the estimate: the
+correlation between consecutive daily changes is $-0.397$, close to the value of $-0.389$ that this $H$ implies, and the same
+estimator recovers the true $H$ to within $0.005$ on average on simulated paths. Simulated measurement noise does not produce the result: a smooth
+volatility observed with noise gives an estimate between $0.23$ and $0.50$. The smooth models tested are simple, however, with at most one
+mean-reverting factor.
+
+Option prices are also consistent with it. A rough model predicts that the at-the-money skew falls with maturity as $\tau^{H-1/2}$, a straight
+line on logarithmic axes, whereas Heston predicts a skew that is flat at short maturities. At 348 month-ends between 1996 and 2025
+the rough power law fits the SPX skew better than the Heston shape in 78\% of months, with half the error, and implies a median
+$H$ of $0.124$.
+
+This result raises a question about the benchmark. Heston has a single time scale and is not a demanding model to beat on this test. We
+therefore extend the analysis to two stronger ones, even though they could weaken the first conclusion. They do. A single straight line is too rigid: the skew bends on logarithmic axes in 95\% of
+the month-ends with enough expiries to measure it, because volatility shocks partly fade before long options expire. A rough volatility with
+mean reversion describes the bend with a median $H$ of $0.20$. But a
+two-factor Bergomi model, which is not rough, describes it equally well with a factor whose half-life is about a week, and the option
+data cannot tell the two apart.
+
+Our answer is a qualified yes. Both sources point to a rough volatility at short horizons, with $H$ well below $0.5$, and a
+one-factor Brownian model such as Heston describes neither of them. Option prices also show that slow mean reversion matters over
+months, and a smooth two-factor model remains a close competitor that our data cannot rule out.
+\thispagestyle{plain}
+\clearpage
+
+\renewcommand{\contentsname}{\color{headblue}Contents}
+\tableofcontents
+\thispagestyle{plain}
+\clearpage
+
+%======================================================================== 1
+\section{Introduction}\label{sec:intro}
+
+In the Heston (1993) model, the variance of the index follows the stochastic differential equation
+\begin{equation}\label{eq:hestonsde}
+dv_t=\kappa(\bar v-v_t)\,dt+\xi\sqrt{v_t}\,dW^v_t ,
+\end{equation}
+where $\kappa$ is the speed of mean reversion, $\bar v$ the long-run variance, $\xi$ the volatility of variance and $W^v$ a
+Brownian motion correlated with the one that drives the index. The choice of a Brownian motion has a precise
+consequence. Because Brownian increments are independent, the shock to volatility on one day carries no information about
+the shock on the next; and because the variance of a Brownian increment grows linearly with time, the typical change of
+volatility over a short horizon $\Delta$ is proportional to $\sqrt\Delta$. Over horizons that are short compared with the time scale of mean reversion, these two properties hold for
+stochastic-volatility models in which volatility is a diffusion, such as Heston's.
+
+Gatheral, Jaisson and Rosenbaum (2018), GJR in what follows, measured how much the volatility of equity indices actually
+changes over horizons from one day to several months. They found that the typical change grows with the horizon as
+$\Delta^{H}$ with $H\approx0.1$, much more slowly than $\sqrt\Delta$. Volatility moves a great deal from one day to the next,
+but over longer horizons it moves far less than a Brownian motion with the same daily moves would, because a large part of
+each move is reversed in the following days. GJR describe such a volatility as \emph{rough} and model it with a fractional
+Brownian motion, a generalisation of the Brownian motion indexed by the Hurst exponent $H$.
+
+The question is relevant for option pricing because the shape of the implied-volatility surface depends on how volatility
+moves. In particular, the at-the-money skew of equity index options becomes very steep as maturity shortens, a feature that
+one-factor Brownian models such as Heston struggle to reproduce and that a rough volatility generates naturally
+(Bayer, Friz and Gatheral, 2016).
+
+The claim is debated. Cont and Das (2024) argue that the roughness of realized volatility comes from estimation error. On option prices,
+Guyon and El Amrani (2023) question whether the skew follows a power law, and Abi Jaber and Li (2025) find that two-factor models without roughness fit SPX
+smiles better than rough ones. We contribute a test of both sources with simple tools and thirty years of option data.
+
+This project asks whether the volatility of the S\&P\,500 is rough and whether a rough model describes SPX option prices
+better than Heston. We proceed in three steps. In Section~\ref{sec:theory} we start from the defining property of the
+fractional Brownian motion and derive three predictions that can be tested with data. In Section~\ref{sec:rv} we test the
+first two on the history of S\&P\,500 realized volatility: we estimate $H$ with one regression, check it on the same data and on simulated paths, and ask whether measurement error could explain it. In Section~\ref{sec:skew} we test the third
+prediction on SPX option prices: we estimate $H$ from the term structure of the at-the-money skew and compare the rough model
+with Heston and with two stronger benchmarks. If volatility is rough, the two sources should give a similar value of $H$, well below $0.5$.
+Section~\ref{sec:conclusion} concludes.
+
+Our answer is a qualified yes. Both sources point to a rough volatility: realized volatility gives $\hat H=0.145$, and the SPX skew a median $H$
+of $0.12$ or $0.20$, depending on whether mean reversion is modelled, all far below the Brownian value of $0.5$. The simplest smooth alternatives fail
+in both sources, and Heston in particular is not an adequate description of either. The data do not single out roughness as the only explanation,
+however: a two-factor Markovian model without roughness fits option prices as well as a rough one, and we do not test it on realized volatility.
+
+%======================================================================== 2
+\section{Rough Volatility and Its Predictions}\label{sec:theory}
+
+This section turns the claim that volatility is rough into statements that can be checked with data. We define the fractional
+Brownian motion through a single property, write the rough volatility model of GJR, and derive from it three predictions: two about
+the history of volatility, tested in Section~\ref{sec:rv}, and one about the option skew, tested in Section~\ref{sec:skew}. We close by
+deriving what Heston predicts for the same skew, which is the benchmark of Section~\ref{sec:skew}.
+
+\subsection{The fractional Brownian motion}
+A fractional Brownian motion (fBm) with Hurst exponent $H\in(0,1)$ is a Gaussian process $B^H_t$ that starts at zero, has mean
+zero, and whose increments satisfy
+\begin{equation}\label{eq:key}
+\Var\!\left(B^H_{t+\Delta}-B^H_t\right)=\Delta^{2H}\qquad\text{for every } t\ge0 \text{ and } \Delta>0 .
+\end{equation}
+Together with the fact that the process is Gaussian, equation~\eqref{eq:key} is all we need to derive Predictions~1 and~2. Since a Gaussian
+process is fully described by its covariances, we derive them first. Setting $t=0$ in \eqref{eq:key} gives
+$\Var B^H_\Delta=\Delta^{2H}$. For two times $s$ and $t$, the identity $\Var(B^H_t-B^H_s)=\Var B^H_t+\Var B^H_s-2\Cov(B^H_t,B^H_s)$
+can be solved for the covariance:
+\begin{equation}\label{eq:cov}
+\Cov\!\left(B^H_t,B^H_s\right)=\tfrac12\left(\Var B^H_t+\Var B^H_s-\Var(B^H_t-B^H_s)\right)=\tfrac12\left(t^{2H}+s^{2H}-|t-s|^{2H}\right).
+\end{equation}
+For $H=\tfrac12$ and $s<t$ this becomes $\tfrac12(t+s-(t-s))=s=\min(s,t)$, the covariance of the standard Brownian motion. The
+Brownian motion is therefore the member of the family with $H=\tfrac12$, and the fBm generalises it by changing one number.
+
+Equation~\eqref{eq:key} also shows what $H$ controls. An increment over a step $\Delta$ has standard deviation $\Delta^{H}$. For
+short steps ($\Delta<1$), a smaller $H$ gives a larger increment: over $\Delta=0.001$, the standard deviation is
+$0.001^{0.5}=0.032$ for a Brownian motion but $0.001^{0.1}=0.50$ for an fBm with $H=0.1$. A process with small $H$ therefore
+moves a great deal over short intervals, which makes its path jagged, or rough. Figure~\ref{fig:paths} shows three paths
+generated from the same random numbers, so that the only difference between them is $H$: with $H=0.1$ the path is rough and
+keeps returning towards its previous values, with $H=0.5$ it is the familiar Brownian path, and with $H=0.9$ it is smooth and
+persistent.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.85\textwidth]{fig_fbm_paths.pdf}
+\caption{Fractional Brownian motion with $H=0.1$, $0.5$ and $0.9$, simulated exactly on 1,000 steps from the same random
+numbers. Only $H$ differs between the three paths.}
+\label{fig:paths}
+\end{figure}
+
+\subsection{The rough volatility model}\label{sec:model}
+GJR model the logarithm of volatility as an fBm. Writing $x_t=\log\sigma_t$ for log-volatility, the change of $x$ over a
+horizon $\Delta$ is
+\begin{equation}\label{eq:model}
+x_{t+\Delta}-x_t=\nu\left(B^H_{t+\Delta}-B^H_t\right),
+\end{equation}
+where $\nu>0$, the volatility of volatility, scales the size of the moves. The full model of GJR adds a mean-reversion term,
+$-\alpha(x_t-m)\,dt$, but with a speed $\alpha$ so low that its time scale $1/\alpha$ is much longer than the horizons of interest: in
+their simulations $1/\alpha$ is 2,000 trading days, about eight years.
+Over the horizons we use for realized volatility, up to 50 trading days, its effect is negligible and log-volatility behaves like an fBm (GJR, Proposition 3.1).
+This need not hold for the option skew, which looks at horizons of up to 1.75 years under the pricing measure:
+Section~\ref{sec:benchmarks} shows that there mean reversion does matter. Volatility
+is rough if $H<\tfrac12$. We now derive three predictions of \eqref{eq:model}.
+
+\subsection{Prediction 1: how changes grow with the horizon}\label{sec:pred1}
+The change $x_{t+\Delta}-x_t$ in \eqref{eq:model} is $\nu$ times an fBm increment, so it has mean zero and, by \eqref{eq:key},
+variance $\nu^2\Delta^{2H}$. For a variable with mean zero the mean square equals the variance, so the mean squared change of
+log-volatility over a horizon $\Delta$ is
+\begin{equation}\label{eq:m}
+m(\Delta)\equiv\E\!\left[(x_{t+\Delta}-x_t)^2\right]=\nu^2\,\Delta^{2H}.
+\end{equation}
+Taking logarithms of both sides turns the power law into a linear relation,
+\begin{equation}\label{eq:reg1}
+\log m(\Delta)=2\log\nu+2H\log\Delta .
+\end{equation}
+When $\log m(\Delta)$ is plotted against $\log\Delta$, the points lie on a straight line with intercept $2\log\nu$ and slope $2H$.
+This gives our first estimator of $H$: compute the mean squared change for a range of horizons, regress its logarithm on the
+logarithm of the horizon, and divide the slope by two. Under a Brownian volatility the slope is $1$; under a rough volatility
+with $H=0.1$ it is $0.2$. Mean reversion also lowers the slope at horizons that are not short compared with its half-life, so a slope below $1$ is not by
+itself proof of roughness; Section~\ref{sec:check3} returns to this point.
+
+Each quantity in \eqref{eq:m} and \eqref{eq:reg1} has a direct practical reading. The variable $x_t$ is the logarithm of the
+volatility of the index on day $t$, and we work with logarithms so that a change in $x$ measures a \emph{relative} change of
+volatility: $x_{t+\Delta}-x_t=\log(\sigma_{t+\Delta}/\sigma_t)$, which for moderate moves is close to the percentage change of
+$\sigma$. A rise of volatility from $10\%$ to $12\%$ and one from $40\%$ to $48\%$ are therefore the same move. The horizon $\Delta$ is a
+number of trading days. The quantity $m(\Delta)$ is the average of the squared $\Delta$-day changes, so its square root
+$\sqrt{m(\Delta)}$ is the typical move of log-volatility over $\Delta$ days. Setting $\Delta=1$ in \eqref{eq:m} gives $m(1)=\nu^2$:
+the vol-of-vol $\nu$ is simply the typical one-day move of log-volatility, and the intercept of \eqref{eq:reg1} is its logarithm
+times two. Finally, \eqref{eq:m} says that the typical move over $\Delta$ days is $\sqrt{m(\Delta)}=\nu\,\Delta^{H}$: the exponent $H$
+measures how fast the typical move of volatility grows as the horizon lengthens. With $H=\tfrac12$ it grows like $\sqrt\Delta$, as for
+a Brownian motion; with a small $H$ it grows very slowly.
+
+\subsection{Prediction 2: consecutive changes are negatively correlated}
+Consider two consecutive increments of length one, $X=B^H_1-B^H_0$ and $Y=B^H_2-B^H_1$. By \eqref{eq:key}, each has variance
+$1^{2H}=1$. Their sum $X+Y=B^H_2-B^H_0$ is an increment of length two, so by \eqref{eq:key} again its variance is $2^{2H}$. On
+the other hand, for any two random variables $\Var(X+Y)=\Var X+\Var Y+2\Cov(X,Y)$. Equating the two expressions gives
+$2^{2H}=2+2\Cov(X,Y)$, that is, $\Cov(X,Y)=2^{2H-1}-1$. Since both variances equal one, the covariance is also the correlation:
+\begin{equation}\label{eq:rho}
+\Corr(X,Y)=2^{2H-1}-1 .
+\end{equation}
+The same result holds for the daily changes of log-volatility, because the factor $\nu$ in \eqref{eq:model} multiplies both
+changes and cancels in a correlation. For a Brownian motion ($H=\tfrac12$) the correlation is zero, as it must be for
+independent increments. For $H<\tfrac12$ it is negative; with $H=0.1$ it equals $2^{-0.8}-1=-0.43$. A rough volatility tends
+to reverse part of today's change tomorrow, and this is why its changes accumulate so slowly over longer horizons in
+\eqref{eq:m}.
+
+Predictions 1 and 2 describe the same series in two ways. The first uses horizons from one day to several weeks; the
+second uses only consecutive days and requires no regression. If the model is correct, both must point to the same $H$. This
+is a check of consistency rather than independent evidence, because the correlation depends only on the mean squared changes over one and two days.
+
+\subsection{Prediction 3: the term structure of the option skew}\label{sec:pred3}
+For options with maturity $\tau$, the at-the-money (ATM) skew is the slope of the implied-volatility smile at the money,
+\begin{equation}\label{eq:psi}
+\psi(\tau)=\left|\frac{\partial\sigma_{\text{impl}}(k,\tau)}{\partial k}\right|_{k=0},\qquad k=\log\frac{K}{F},
+\end{equation}
+where $K$ is the strike, $F$ the forward price and $k$ the log-moneyness. For the S\&P\,500 the smile slopes downwards because
+the index and its volatility tend to move in opposite directions: low strikes correspond to scenarios in which the index has
+fallen, in those scenarios volatility is higher, and options that pay off in them are priced with a higher implied volatility.
+
+\paragraph{Why the skew depends on maturity.} The skew of an option with maturity $\tau$ therefore compares two quantities over the
+life of the option: how far the index moves, and how much volatility moves with it.
+
+The first is how far the index typically moves before expiry. One standard deviation of the log-return over $[0,\tau]$ is
+$\sigma\sqrt\tau$, and this is the natural unit of distance from the money along the $k$ axis of the smile.
+
+The second is how much volatility typically moves over the same period. This is exactly what Prediction~1 measures: by
+\eqref{eq:m}, the typical change of log-volatility over a horizon $\tau$ is $\sqrt{m(\tau)}=\nu\,\tau^{H}$. This is a change in the \emph{logarithm} of
+volatility, that is, a relative change. The skew, however, is measured in volatility points, so we convert it into a change of
+$\sigma$ itself: since $d\log\sigma=d\sigma/\sigma$, a change $\Delta\log\sigma$ corresponds to $\Delta\sigma\approx\sigma\,\Delta\log\sigma$.
+With $\sigma=20\%$, for instance, a change of $0.1$ in $\log\sigma$ moves volatility by $0.20\times0.1=0.02$, two volatility points.
+Volatility itself therefore typically moves by about $\sigma\nu\,\tau^{H}$ over the life of the option.
+
+When the index falls by one typical move, volatility rises by a fraction $|\rho|$ of its own typical move, where $\rho$ is the
+correlation between returns and volatility. The skew is the change in implied volatility divided by the change in $k$, that is,
+the ratio of the two moves:
+\begin{equation}\label{eq:heur}
+\psi(\tau)\approx\frac{|\rho|\,\sigma\nu\,\tau^{H}}{\sigma\sqrt\tau}=|\rho|\,\nu\,\tau^{H-1/2}.
+\end{equation}
+The level of volatility $\sigma$ cancels: in this approximation the skew depends on the correlation, the volatility of volatility
+and the maturity, but not on how high volatility is.
+
+The exponent $H-\tfrac12$ reflects the different speeds of the two moves. Over one week
+($\tau=1/52$ of a year), the index moves in proportion to $\sqrt{1/52}=0.14$ of its one-year move, but a rough volatility with $H=0.1$
+already moves by $(1/52)^{0.1}=0.67$ of its one-year move. For a short option, a small move of the index therefore comes with a large
+move of volatility, and the smile is steep. The ratio is $0.67/0.14=4.9$, which is the factor $52^{0.4}$ by which the one-week skew
+exceeds the one-year skew. As maturity grows, the index catches up and the skew flattens.
+
+\paragraph{The exact result.} Equation \eqref{eq:heur} is a heuristic: it gives the exponent of $\tau$ but not the constant in
+front. Alòs, León and Vives (2007) and Fukasawa (2017) prove that when volatility is driven by an fBm the ATM skew is indeed
+proportional to $\tau^{H-1/2}$. Their result holds in the limit of short maturities, as $\tau$ goes to zero, but GJR (their
+Figure 1.2) and Bayer, Friz and Gatheral (2016) apply it to the SPX skew across all listed maturities, and we follow them by testing
+it on maturities from 7 days to 1.75 years. Away from the short end the power law is therefore an assumption, which Section~\ref{sec:benchmarks} examines. Our tests use only the exponent, that is, the slope on logarithmic axes, so the constant
+plays no role. Calling it $A$ and taking logarithms gives our second estimator of $H$:
+\begin{equation}\label{eq:reg2}
+\psi(\tau)\approx A\,\tau^{H-1/2}\qquad\Longrightarrow\qquad\log\psi(\tau)=\log A+\left(H-\tfrac12\right)\log\tau .
+\end{equation}
+Under a rough volatility without mean reversion, the skew plotted against maturity on logarithmic axes is a straight line with slope $H-\tfrac12$.
+
+\subsection{What Heston predicts}\label{sec:heston}
+Four parameters of the Heston model \eqref{eq:hestonsde} shape its skew: the correlation $\rho$ between the index and its variance,
+the volatility of variance $\xi$, the long-run level of volatility $\bar\sigma=\sqrt{\bar v}$, and the speed of mean reversion
+$\kappa$. The last one is the key to the shape across maturities. After a shock, variance is pulled back towards its long-run level,
+and the shock loses half of its effect after $\ln2/\kappa$ years: with $\kappa=2$, a typical value, the half-life is about four
+months.
+
+The argument of Section~\ref{sec:pred3} explains what this implies. In Heston volatility is driven by a Brownian motion, so $H=\tfrac12$: over
+short horizons volatility moves like $\sqrt\tau$, at the same speed as the index, and the ratio of the two moves in \eqref{eq:heur}
+stays constant as maturity shortens. The skew of short options therefore neither explodes nor vanishes: it levels off. Over longer
+horizons mean reversion starts to matter. A shock to volatility fades before a long option expires, so the average volatility over
+the life of the option moves less, and the skew falls.
+
+Gatheral (2006, ch.~3) gives the Heston ATM skew. When the volatility of variance is not too large and the current variance is close to its long-run
+level, it is approximately
+\begin{equation}\label{eq:heston}
+\psi_{\text{Heston}}(\tau)=\frac{|\rho|\,\xi}{2\bar\sigma}\cdot\frac{1}{\kappa\tau}\left(1-\frac{1-e^{-\kappa\tau}}{\kappa\tau}\right).
+\end{equation}
+The first factor does not depend on maturity: it sets the overall size of the skew, which is larger when the correlation and the
+volatility of variance are larger. All the dependence on maturity is in the rest of the formula, which measures how much of a volatility
+shock survives, on average, during the life of the option. It depends on maturity only through $\kappa\tau$, the life of the option
+measured in units of the mean-reversion time.
+
+For an option much shorter than the half-life, $\kappa\tau$ is small. Using
+$e^{-\kappa\tau}\approx1-\kappa\tau+\tfrac12(\kappa\tau)^2$, we get $(1-e^{-\kappa\tau})/(\kappa\tau)\approx1-\tfrac12\kappa\tau$, so the term in
+brackets is about $\tfrac12\kappa\tau$, and dividing it by $\kappa\tau$ leaves $\tfrac12$: almost nothing of a shock fades before expiry,
+and the skew tends to the constant $|\rho|\xi/(4\bar\sigma)$. For an option much longer than the half-life, $e^{-\kappa\tau}$ is close to
+zero, the term in brackets is close to one, and the skew falls like $1/(\kappa\tau)$. On logarithmic axes the Heston skew is therefore flat at short
+maturities and bends downwards around $\tau\approx1/\kappa$, whereas the rough skew is a straight line.
+Figure~\ref{fig:response} makes the comparison in the same way as we will on the data: it fits the best Heston curve to a rough skew
+over our range of maturities. Even with its best parameters, $\kappa=6.6$, a half-life of $38$ days, Heston cannot follow the straight
+line: it is too low at the shortest maturities, too high in the middle and too low again at the longest maturities, so the two curves cross twice.
+
+With $\kappa=2$, the Heston skew of a one-week option is only $1.7$ times that of a one-year
+option, against $4.9$ times for a rough volatility with $H=0.1$; on 31 March 2025 the ratio in the data is $4.0$
+(Section~\ref{sec:day}). Heston can reach a ratio of $4$ only with $\kappa=7.2$, a half-life of volatility shocks of $35$ days, and even
+then its skew is flat at the very short end: from one week to one day it rises by only $4\%$, whereas a power law with $H=0.1$ rises by
+a factor of $7^{0.4}=2.2$. The contrast between the straight line \eqref{eq:reg2} and the curve \eqref{eq:heston} is what we test on SPX
+options in Section~\ref{sec:skew}.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.66\textwidth]{fig_response.pdf}
+\caption{The skew of a rough volatility with $H=0.1$, $\tau^{H-1/2}$, scaled to 1 at one year (solid), and the Heston curve
+\eqref{eq:heston} that fits it best by least squares on $\log\psi$ over the maturities of our data, 7 days to 1.75 years (shaded), as
+in Section~\ref{sec:skew} (dashed, $\kappa=6.6$). Even at its best, Heston is too flat at short maturities and falls too fast at long
+ones, so the two curves cross. Logarithmic axes.}
+\label{fig:response}
+\end{figure}
+
+%======================================================================== 3
+\section{Evidence from Realized Volatility}\label{sec:rv}
+
+We now test Predictions~1 and~2 on the history of S\&P\,500 volatility. We estimate $H$ from Prediction~1 with one regression and then
+ask three questions: whether consecutive daily changes are consistent with the estimate, whether the estimator recovers a known $H$ on
+simulated paths, and whether measurement error could make a smooth volatility look rough.
+
+\subsection{Data}\label{sec:data}
+Volatility is not directly observable, but it can be measured from intraday returns. We use the realized variance of the
+S\&P\,500 computed by the Oxford-Man Institute as the sum of squared 5-minute returns within each trading day.
+Realized variance estimates the variance integrated over the trading day, not its value at a point in time; we use it as a
+proxy for spot variance, as GJR do, and discuss the consequences in Section~\ref{sec:check3}. The sample covers
+5,079 trading days, from 3 January 2000 to 31 March 2020, when the series was discontinued. We annualise the daily realized
+variance and take its square root, $\sigma_t=\sqrt{252\,\text{RV}_t}$, and work with its logarithm $x_t=\log\sigma_t$; the
+annualisation adds a constant to $x_t$, which cancels in every change. Figure~\ref{fig:vol} shows the series. Its median is
+$10.9\%$, and it ranges from $1.8\%$ to $140\%$. The standard deviation of the daily change of $x_t$ is $0.343$, so on a typical
+day volatility changes by about a third of its level, yet over two decades the series stays within a stable range.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.85\textwidth]{fig_vol.pdf}
+\caption{Daily realized volatility of the S\&P\,500, 3 January 2000 to 31 March 2020, annualised, logarithmic scale.}
+\label{fig:vol}
+\end{figure}
+
+\subsection{The estimator}\label{sec:estimator}
+Following \eqref{eq:reg1}, we compute for each horizon $\Delta=1,2,\dots,50$ trading days the sample mean squared change of
+log-volatility,
+\begin{equation}\label{eq:mhat}
+\hat m(\Delta)=\frac1N\sum_{j=1}^{N}\left(x_{j\Delta}-x_{(j-1)\Delta}\right)^2,\qquad N=\lfloor 5078/\Delta\rfloor .
+\end{equation}
+The changes are taken over consecutive, non-overlapping intervals starting on the first day of the sample, so that each
+observation enters once. To fix ideas, consider the point for $\Delta=5$, which uses weekly changes. Volatility was $18.8\%$ on
+3 January 2000 and $17.4\%$ five trading days later, on 10 January, so that $x$ moved from $\log0.188=-1.669$ to $\log0.174=-1.748$:
+a change of $-0.079$, which corresponds to a fall of volatility by about $8\%$ of its level. Its square, $0.0063$, is the first of the
+$N=1{,}015$ terms of $\hat m(5)$; the next term is the change from 10 to 17 January, and so on until the end of the sample. Averaging
+the 1,015 squared weekly changes gives $\hat m(5)=0.199$. Repeating the calculation for every horizon from $1$ to $50$ days gives 50
+points $\bigl(\log\Delta,\log\hat m(\Delta)\bigr)$. We then estimate the line \eqref{eq:reg1} through these points by ordinary least squares
+(OLS): the dependent variable is $\log\hat m(\Delta)$, the explanatory variable is $\log\Delta$, the intercept estimates $2\log\nu$ and the
+slope estimates $2H$, so that $\hat H$ is half the slope.
+
+GJR average $\hat m(\Delta)$ over all the $\Delta$ possible starting days, which reduces the noise at long horizons. For $\Delta=5$, for
+instance, this averages the weekly changes measured from Mondays, from Tuesdays, and so on. We keep the simpler
+version with a single starting day. On our data the choice hardly affects the estimate: averaging over the starting days gives $\hat H=0.147$
+instead of $0.145$, while the $R^2$ of the regression rises from $0.82$ to $0.996$.
+
+The 50 points are not independent observations. All of them are computed from the same 5,079 days, and the change over two days,
+for instance, is the sum of two one-day changes that also enter $\hat m(1)$. This dependence affects the two outputs of the regression
+differently. The OLS slope should remain approximately unbiased: correlation between the observations makes the estimate less precise,
+but does not shift its centre. Strictly, taking logarithms of sample averages introduces a small bias, which is one more reason to
+measure it. The usual OLS standard errors, instead, presume independent observations and would probably be wrong, and for the same reason
+the $R^2$ says little about the precision of $\hat H$. This is why we test the estimator on simulated data with a known $H$
+(Section~\ref{sec:check2}): the simulation measures both the bias of the estimate and its true precision, with the dependence between
+horizons included.
+
+\subsection{Result}\label{sec:result}
+Figure~\ref{fig:scaling} shows the 50 points and the fitted line. The points scatter around a straight line, as Prediction~1
+requires, and the estimated slope is $0.290$, so that
+\[
+\hat H=\frac{0.290}{2}=0.145 .
+\]
+The simulations of Section~\ref{sec:check2} imply a standard error of about $0.009$ for a sample of this length. The dispersion around the line increases with the horizon because the number of changes
+falls as $\Delta$ grows, from 5,078 at one day to 101 at fifty days. The estimate is close to the value of $0.142$ reported by
+GJR for the S\&P\,500. Like theirs, it is computed from daily averages of variance, which are likely to bias it slightly upwards (Section~\ref{sec:check3}).
+The intercept is $-2.140$, which gives $\hat\nu=e^{-2.140/2}=0.343$: the same value as the standard deviation of
+daily changes reported in Section~\ref{sec:data}, as it should be, since both measure the typical one-day move of log-volatility.
+
+Along the fitted line, the mean squared change grows by a factor of
+$50^{0.29}=3.1$ between one day and fifty days. For a Brownian volatility with the same daily changes, shown by the dashed line, it
+would grow by a factor of $50$. Table~\ref{tab:horizons} expresses the comparison in typical moves of log-volatility: over fifty days the
+S\&P\,500 moves by $0.68$, a Brownian volatility by $2.43$. Large daily moves of volatility accumulate only slowly, because each of them is
+partly reversed in the following days.
+
+\begin{table}[!ht]\centering
+\caption{Typical move of S\&P\,500 log-volatility over different horizons, $\sqrt{\hat m(\Delta)}$, compared with a Brownian log-volatility with
+the same one-day move, $\sqrt{\hat m(1)\,\Delta}$.}
+\label{tab:horizons}
+\begin{tabular}{lcccc}
+\toprule
+Horizon $\Delta$ & 1 day & 5 days & 20 days & 50 days\\\midrule
+Number of changes & 5,078 & 1,015 & 253 & 101\\
+Mean squared change $\hat m(\Delta)$ & 0.118 & 0.199 & 0.237 & 0.456\\
+Typical move, S\&P\,500 & 0.34 & 0.45 & 0.49 & 0.68\\
+Typical move, Brownian volatility & 0.34 & 0.77 & 1.53 & 2.43\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.60\textwidth]{fig_scaling.pdf}
+\caption{Mean squared change of S\&P\,500 log-volatility against the horizon $\Delta$, both on logarithmic scales, with the OLS
+line (slope $0.290$, hence $\hat H=0.145$). The dashed line has the slope of a Brownian volatility with the same one-day changes.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Check 1: the correlation of consecutive changes}
+Prediction~2 looks at the same data from a different angle. With $\hat H=0.145$, equation \eqref{eq:rho} predicts a
+correlation between the changes of log-volatility on consecutive days of
+\[
+2^{2\times0.145-1}-1=2^{-0.710}-1=-0.389 .
+\]
+In the data, across 5,077 pairs of consecutive days, the correlation is $-0.397$. Panel~(a) of Figure~\ref{fig:checks} plots
+tomorrow's change against today's together with the regression line; since today's and tomorrow's changes have the same
+variance, the slope of that line equals the correlation. A Brownian volatility would give a correlation of zero. The measured value agrees with the prediction to within about $0.01$. This is a
+consistency check rather than independent evidence: the correlation equals $\hat m(2)/(2\,\hat m(1))-1$ up to sampling effects, so it depends on the two
+shortest horizons of the same series. It shows that the shortest horizons agree with a line fitted up to fifty days, but
+measurement noise can also produce a negative correlation, as Section~\ref{sec:check3} discusses.
+
+\subsection{Check 2: the estimator on simulated data}\label{sec:check2}
+The estimator itself might produce a low $H$ even when the true process is not rough, for instance
+because of the finite sample or the choice of horizons. We therefore apply it to data whose $H$ is known. For
+each $H\in\{0.05,0.1,0.15,0.2,0.3,0.5\}$ we simulate 20 fBm paths of 5,079 days, scaled to the daily volatility of volatility
+observed in the data ($0.343$), and estimate $H$ on each path exactly as for the S\&P\,500.
+
+The paths are simulated exactly. By \eqref{eq:cov}, the covariance between two daily increments that are $k$ days apart is
+$\gamma(k)=\tfrac12\left(|k+1|^{2H}-2|k|^{2H}+|k-1|^{2H}\right)$, so the vector of 5,078 daily increments is Gaussian with
+covariance matrix $\Sigma_{ij}=\gamma(|i-j|)$. If $L$ is the Cholesky factor of this matrix ($\Sigma=LL^\top$) and $z$ is a vector of
+independent standard normal draws, then $Lz$ has covariance $LL^\top=\Sigma$ and is an exact draw of the increments; their
+cumulative sum is the path.
+
+\begin{table}[!ht]\centering
+\caption{The estimator applied to 20 simulated fBm paths of 5,079 days for each true value of $H$.}
+\label{tab:sim}
+\begin{tabular}{lcccccc}
+\toprule
+True $H$ & 0.05 & 0.10 & 0.15 & 0.20 & 0.30 & 0.50\\\midrule
+Average estimate & 0.051 & 0.103 & 0.154 & 0.204 & 0.305 & 0.503\\
+Standard deviation across paths & 0.007 & 0.008 & 0.009 & 0.010 & 0.013 & 0.017\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sim} and panel~(b) of Figure~\ref{fig:checks} report the results. For every true value the average estimate lies
+within $0.005$ of the truth. The standard deviation across paths, between $0.007$ and $0.017$, measures the precision of a
+single sample of this length. The low estimate in the data is therefore not produced by the estimator.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.80\textwidth]{fig_checks.pdf}
+\caption{(a) Change of log-volatility on day $t+1$ against day $t$ (5,077 pairs) with the regression line, whose slope equals
+the correlation; the measured correlation is compared with the one implied by $\hat H=0.145$. (b) Average estimate of $H$ on 20
+simulated paths for each true $H$, with bars of $\pm2$ standard deviations; the dashed line marks equality.}
+\label{fig:checks}
+\end{figure}
+
+\subsection{Check 3: measurement error}\label{sec:check3}
+Realized volatility is a measurement of the true volatility, and a measurement can distort the estimate of $H$ in two ways: by adding
+noise, which makes volatility look rougher, and by averaging over the day, which makes it look smoother. We take them in turn.
+
+\paragraph{Noise.} Cont and Das (2024) argue that the roughness of realized volatility comes from estimation error rather than from volatility itself. Suppose that the observed log-volatility is $y_t=x_t+\varepsilon_t$, where $\varepsilon_t$ is an independent error with
+standard deviation $s$. The change $y_{t+\Delta}-y_t$ then contains two error terms, so its mean square becomes $m(\Delta)+2s^2$: the same
+amount is added at every horizon, which flattens the line.
+Consecutive changes share the error $\varepsilon_{t+1}$, once with a plus sign and once with a minus sign, which adds a covariance of
+$-s^2$ and pushes their correlation towards $-\tfrac12$. Noise therefore mimics both properties we used, and the question is whether it
+can do so with a realistic size.
+
+If volatility is constant within the day, realized variance from 78 five-minute returns has a relative standard deviation of about
+$\sqrt{2/78}=0.16$, so $\log\sigma=\tfrac12\log\text{RV}$ has an error of about $s=0.08$. This is a lower bound, since the error is larger when volatility
+varies during the day. We simulate three alternatives, 20 paths of 5,079 days each, all with the same variance of daily changes as the data, and apply
+the same estimator.
+
+\begin{table}[!ht]\centering
+\caption{The estimator on a smooth volatility observed with measurement noise: average over 20 simulated paths, $\pm$ the standard deviation across paths. Growth is
+$\hat m(50)/\hat m(1)$, the factor by which the mean squared change grows from one to fifty days.}
+\label{tab:noise}
+\setlength{\tabcolsep}{4.5pt}\small
+\begin{tabular}{lccccc}
+\toprule
+True volatility & Noise $s$ & Noise share & $\hat H$ & Correlation & Growth\\\midrule
+Brownian ($H=\tfrac12$) & 0.08 & 11\% & $0.496\pm0.016$ & $-0.05$ & 47\\
+Brownian ($H=\tfrac12$) & 0.22 & 79\% & $0.358\pm0.018$ & $-0.40$ & 11\\
+Mean-reverting (half-life 15 days) & 0.22 & 78\% & $0.233\pm0.015$ & $-0.40$ & 5.3\\\midrule
+S\&P\,500 data & & & $0.145$ & $-0.397$ & 3.9\\\bottomrule
+\end{tabular}
+\\[3pt]\small Noise share: fraction of the variance of daily changes due to noise, $2s^2$ divided by the total.
+\end{table}
+
+Table~\ref{tab:noise} reports the results. With noise of $s=0.08$, a Brownian volatility gives $\hat H=0.50$ and a correlation of only
+$-0.05$. Matching the measured correlation of $-0.40$ takes noise almost three times larger, $s=0.22$, which accounts for 79\% of the variance of
+daily changes; even then the estimate is $0.36$. The hardest alternative adds mean reversion, which slows the growth at long horizons. We
+calibrate a mean-reverting volatility plus noise to match the variance of daily changes, the variance of log-volatility and
+the correlation of consecutive changes. This requires a half-life of 15 days and noise of $s=0.22$, and it gives
+$\hat H=0.233\pm0.015$, still well above the $0.145$ of the data.
+
+None of these three alternatives reproduces the estimate, but they do not exhaust the possibilities. We consider only errors that are
+independent over time and a volatility with at most one mean-reverting factor. A second factor, which adds another time scale, could
+bring a volatility that is not rough closer to the data. Our results therefore rule out the simplest smooth models, not every
+explanation without roughness. We leave this case for further work.
+
+\paragraph{Averaging.} Realized variance is the average variance over a trading day, not its value at a point in time, and an
+average is smoother than the path it averages. It removes much of the movement from one day to the next but little of the movement
+over several weeks, so the line in Figure~\ref{fig:scaling} becomes steeper and $\hat H$ rises. GJR measure the effect by simulation (their Section 3.4 and Appendix C): with a true $H$ of $0.14$,
+daily realized variance gives an estimate of about $0.18$. Averaging alone would therefore put their estimate
+of $0.142$ and our $0.145$ a few hundredths above the $H$ of spot volatility, the quantity that the model describes. Our own simulations
+generate volatility directly at daily points, so they capture the effect of noise, which lowers $\hat H$, but not that of averaging, which
+raises it. Since noise and averaging push the estimate in opposite directions, we do not know their net effect on the $0.145$ of the
+data. Leaving averaging out of the simulations does not favour the smooth alternatives, however: averaging would, if anything, raise
+their $\hat H$ further above $0.145$.
+
+%======================================================================== 4
+\section{Evidence from Option Prices}\label{sec:skew}
+
+If volatility is rough in the data, it should also be rough in option prices. Options are priced under the risk-neutral
+measure $\mathbb Q$ rather than the physical measure $\mathbb P$, but Girsanov's theorem implies that changing the measure alters
+only the drift of a process, not the size of its small-scale moves. The roughness of volatility, which is a property of those
+moves, is therefore the same under both measures. The $H$ implied by the skew is a less direct estimate of it than the one from realized volatility: \eqref{eq:reg2}
+holds in the limit of short maturities, and at longer maturities the skew also reflects mean reversion, which can differ between the two
+measures. In this section we estimate $H$ from the term structure of the SPX skew using \eqref{eq:reg2} and
+compare the rough power law with the Heston shape \eqref{eq:heston} and, in Section~\ref{sec:benchmarks}, with two stronger benchmarks.
+
+\subsection{From option quotes to the skew}
+We use end-of-day quotes of SPX options from OptionMetrics between 1996 and 2025. For each option our extract contains the date, the
+expiry, the type, the strike and the best bid and ask. We reconstruct the forward price, the discount factor and the implied
+volatility from the quotes. We keep quotes with a positive bid and an ask above the bid, use the mid price, and keep expiries
+from 7 days to 1.75 years. When an expiry date has both a monthly series settled at the open and a weekly series settled at the
+close, we keep the one with more strikes, and the monthly series when the two have the same number. The skew of one expiry on one
+day is then obtained in four steps, which we illustrate on 31 March 2025, the day studied in detail in Section~\ref{sec:day}.
+
+\paragraph{Step 1: forward and discount factor.} Put-call parity for a call and a put with the same strike $K$ and expiry reads
+\begin{equation}\label{eq:pcp}
+C-P=D\,(F-K),
+\end{equation}
+where $D=e^{-r\tau}$ is the discount factor and $F$ the forward price of the index, which already incorporates dividends. For a given
+expiry, $C-P$ is therefore a linear function of the strike, with slope $-D$ and intercept $DF$, that crosses zero at $K=F$. We regress
+$C_i-P_i=\alpha+\beta K_i$ across the strikes quoted as both a call and a put within $10\%$ of the money, and set $\hat D=-\hat\beta$ and
+$\hat F=\hat\alpha/\hat D$. On 31 March 2025 the 30-day expiry gives $\hat F=5636.28$. For maturities beyond three months the implied
+interest rates $-\log\hat D/\tau$ lie between $3.4\%$ and $4.7\%$, with a median of $4.3\%$, in line with Treasury bill yields at the
+time. At short maturities $1-D$ is very small and $\hat D$ is less precise, but the effect is negligible: an error of $0.003$ in $D$
+moves the 30-day ATM implied volatility by $0.06$ percentage points.
+
+\paragraph{Step 2: implied volatilities.} With $F$ and $D$ known, the Black (1976) formula prices a call on the forward as
+\begin{equation}\label{eq:black}
+\frac CD=F\,N(d_1)-K\,N(d_2),\qquad d_{1,2}=\frac{\log(F/K)\pm\tfrac12\sigma^2\tau}{\sigma\sqrt\tau},
+\end{equation}
+and the put follows from \eqref{eq:pcp}. The price is increasing in $\sigma$, so each quote corresponds to a single implied
+volatility, which we find by bisection. We use only out-of-the-money options, puts with $K<F$ and calls with $K>F$, which are the
+more liquid side of each strike. Each strike is expressed as log-moneyness $k=\log(K/F)$, so that $k=0$ is at the money and $k=-0.01$
+is a strike about $1\%$ below the forward. The result is a cloud of points $(k,\sigma_{\text{impl}})$: the smile of that expiry.
+
+\paragraph{Step 3: the slope at the money.} The skew \eqref{eq:psi} is a derivative, the slope of the smile at $k=0$. The market,
+however, gives one implied volatility per listed strike, not a smooth curve, and no strike lies exactly at the forward. We therefore fit
+a smooth curve through the points close to the money and differentiate it. The curve is a parabola, estimated by OLS,
+\begin{equation}\label{eq:parabola}
+\sigma_{\text{impl}}(k)\approx a+b\,k+c\,k^2 ,
+\end{equation}
+which is a second-order Taylor expansion of the smile around $k=0$: $a$ is the at-the-money volatility, $b$ the slope and $c$ the
+curvature. Its derivative is $b+2c\,k$, which equals $b$ at $k=0$, so the skew is simply
+\begin{equation}\label{eq:psib}
+\psi=|b| .
+\end{equation}
+A regression on many strikes is preferable to a finite difference between two strikes for two reasons: the noise of individual quotes
+averages out, and the quadratic term absorbs the curvature of the smile, which would otherwise bias a straight-line slope.
+
+The parabola is fitted only on strikes close to the money, $|k|<1.5\,\sigma_{ATM}\sqrt\tau$, where $\sigma_{ATM}$ comes from a first fit on
+$|k|<0.08$. The window widens with maturity because the logarithm of the index at expiry has a standard deviation of about
+$\sigma\sqrt\tau$: scaling the window by this quantity makes the parabola cover the same 1.5 standard deviations around the money at every
+maturity, so that the slope is measured on a comparable part of the smile. A fixed window would instead cover several standard
+deviations for a one-week option, reaching into the curved wings, and only a fraction of one for a one-year option.
+Table~\ref{tab:windows} shows the windows on 31 March 2025, and Figure~\ref{fig:smile} the 30-day smile with its parabola. For that
+expiry the fit gives $a=18.3\%$ and $b=-0.78$, so $\psi=0.78$: a strike $1\%$ lower ($\Delta k=-0.01$) has an implied volatility higher by
+about $0.78\times0.01=0.0078$, that is, $0.78$ volatility points.
+
+\begin{table}[!ht]\centering
+\caption{The parabola fit for three expiries on 31 March 2025.}
+\label{tab:windows}
+\begin{tabular}{lccc}
+\toprule
+Expiry & 7 days & 30 days & 1 year\\\midrule
+ATM implied volatility $a$ & $22.3\%$ & $18.3\%$ & $17.1\%$\\
+Window $|k|<1.5\,\sigma_{ATM}\sqrt\tau$ & $\pm0.045$ & $\pm0.078$ & $\pm0.258$\\
+Strikes in the window & 102 & 177 & 84\\
+Skew $\psi=|b|$ & 1.17 & 0.78 & 0.29\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.66\textwidth]{fig_smile.pdf}
+\caption{The 30-day SPX smile on 31 March 2025 (out-of-the-money implied volatilities), the window $|k|<1.5\,\sigma_{ATM}\sqrt\tau$
+(shaded) and the fitted parabola \eqref{eq:parabola}, whose slope at $k=0$ is the ATM skew.}
+\label{fig:smile}
+\end{figure}
+
+\paragraph{Step 4: the regression across maturities.} Repeating Steps 1--3 for every expiry of the day gives one point
+$(\tau,\psi)$ per expiry, 44 points on 31 March 2025. These points are the term structure of the skew, and they are the data for
+Prediction~3. We fit both models to them by least squares on $\log\psi$. The rough model \eqref{eq:reg2} is the OLS regression of
+$\log\psi$ on $\log\tau$: the slope estimates $H-\tfrac12$, so $\hat H$ is the slope plus one half. The Heston shape \eqref{eq:heston} also
+has two parameters, $|\rho|\xi/(2\bar\sigma)$ and $\kappa$, so neither model has an advantage in flexibility. We measure the error of each
+fit as the standard deviation of its residuals in $\log\psi$. Since $\log\psi-\log\hat\psi\approx(\psi-\hat\psi)/\hat\psi$ for small
+differences, this is approximately the typical relative error: an error of $0.05$ means that the fitted curve misses the data by about
+$5\%$.
+
+\subsection{A representative day}\label{sec:day}
+We first examine one day in detail, chosen as representative: 31 March 2025, the month-end since 2015 whose implied $H$ is
+closest to the median of the whole sample. The day is representative for its implied $H$, not for its market conditions: it falls two days
+before the US tariff announcement of 2 April 2025, which may have affected the skew of the shortest expiries.
+
+The bottom-right panel of Figure~\ref{fig:six} shows the skew of all 44 expiries, from 7 to 444 days. It falls from $1.17$ at one week to $0.29$ at one
+year, a factor of four, and on logarithmic axes the points lie close to a straight line, as the rough model predicts. The regression
+\eqref{eq:reg2} gives $\hat H=0.123$ with $R^2=0.990$ and an error of $4.5\%$. The best Heston curve misses by $10.6\%$: it flattens
+below one month, where the data keep rising. Even this fit requires $\kappa=6.8$, which means that a volatility shock loses half of
+its effect in $\ln 2/6.8\times365=37$ days, against about four months with the typical value $\kappa=2$ of Section~\ref{sec:heston}.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=\textwidth]{fig_six_days.pdf}
+\caption{ATM skew of every expiry against maturity, logarithmic axes, with the rough power law \eqref{eq:reg2} (solid) and the best
+Heston shape \eqref{eq:heston} (dashed). Bottom right: the representative day, 31 March 2025. The other panels show month-ends in
+different markets, with one-month ATM volatility of $51\%$ (October 2008), $28\%$ (August 2011), $15\%$ (June 2013), $8\%$ (June 2017)
+and $45\%$ (March 2020). Each panel reports the implied $H$ and the error of the two fits.}
+\label{fig:six}
+\end{figure}
+
+\subsection{Thirty years of month-ends}\label{sec:months}
+We repeat the procedure on the last trading day of every month from January 1996 to August 2025. A month is kept if it has at
+least six expiries with a measurable skew, the shortest within 45 days and the longest beyond six months, so that the fit spans a
+meaningful range of maturities. This leaves 348 of the 356 month-ends.
+
+\paragraph{The rough model fits better in most months and in most years.} Fitting both models to each month-end separately, the rough
+model has the smaller error in 78\% of months. The median error is $4.8\%$ for the rough model and $9.3\%$ for Heston, so the power law
+misses the data by about half as much, and the straight line also fits well in absolute terms, with a median $R^2$ of $0.987$.
+Figure~\ref{fig:wins} shows that this is not the result of a few periods: the rough model fits better in the majority of months in 26
+of the 30 years. The exceptions are 2003 and 2023, in which Heston fits better in most months, and 2004 and 2022, which are evenly split.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.85\textwidth]{fig_wins.pdf}
+\caption{Share of month-ends in each year in which the rough power law fits the SPX skew term structure better than the Heston shape.}
+\label{fig:wins}
+\end{figure}
+
+The implied $H$ is low. Figure~\ref{fig:history} shows the implied $H$ at
+every month-end. Its median is $0.124$, it lies between $0.04$ and $0.23$ in 80\% of months, and it is below $0.5$ in every month. In 7 months, all in 1996--2006, the estimate is slightly negative, as low as $-0.13$ in
+October 1997. A negative value is not a valid Hurst exponent: it means that on that day the skew fell slightly faster than
+$\tau^{-1/2}$, the steepest decline an fBm model can produce. These are months with only six or seven expiries, none shorter than about
+two weeks, in which the slope is estimated from few points and is correspondingly imprecise.
+The median is close to the $0.145$ of realized volatility, but this closeness should not be over-interpreted. Section~\ref{sec:benchmarks} shows
+that the skew bends on logarithmic axes, so a single straight line averages different slopes, and that a straight line that beats Heston is not by itself
+proof of roughness.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=0.85\textwidth]{fig_H_history.pdf}
+\caption{Hurst exponent implied by the SPX skew at each month-end, 1996--2025. The dotted line is the estimate from realized
+volatility in Section~\ref{sec:rv}; the dashed line is the Brownian value.}
+\label{fig:history}
+\end{figure}
+
+One period departs from this pattern. Between July 2022 and December 2023 the skew stopped steepening at the shortest maturities,
+the implied $H$ rose to a median of $0.27$, and the Heston shape fitted better in 15 of these 18 months. By 2025 the median implied
+$H$ is back at $0.12$. One candidate worth checking is a change at the short end of the SPX market in those years, when options with
+very short expiries became much more widely traded; our data cannot test this, so we leave it as a question rather than a finding.
+Section~\ref{sec:benchmarks} returns to this period.
+
+%
+\subsection{A stronger benchmark than Heston}\label{sec:benchmarks}
+Heston is the natural comparison, since it is the model of the course, but it is not a demanding one. It has a single time scale, $1/\kappa$, so on logarithmic axes
+its skew is flat at short maturities and bends down around $\tau\approx1/\kappa$ (Section~\ref{sec:heston}): it can never follow a
+straight line. Beating it shows that the rough power law outperforms the model of the course, not that it outperforms the best
+alternative. In this section we therefore compare the power law with two stronger opponents: a two-factor Bergomi model, which is not rough, and a
+rough volatility with mean reversion.
+
+\paragraph{How a volatility shock fades.} All the models we compare can be described in the same way, by how a shock to volatility
+fades with time. Let $K(u)$, the \emph{kernel}, be the part of a shock that is still felt $u$ years after it arrives. To first order in
+the volatility of volatility, the ATM skew of a model with kernel $K$ is proportional to (Appendix~\ref{app:kernel})
+\begin{equation}\label{eq:kernel}
+\psi(\tau)\propto\tau^{-2}\int_0^\tau(\tau-u)\,K(u)\,du .
+\end{equation}
+The skew of an option measures how much volatility moves during its life when the index moves, so the formula adds up the effect of
+the shocks that arrive before expiry. A shock is still felt $u$ years after it arrives only if it arrived in the first $\tau-u$
+years of the option's life, so the kernel at lag $u$ is counted with weight $\tau-u$; the factor $\tau^{-2}$ is a normalisation. Two
+calculations show that \eqref{eq:kernel} gives back the two shapes we already know. In Heston a shock fades exponentially,
+$K(u)=e^{-\kappa u}$. Then $\int_0^\tau(\tau-u)e^{-\kappa u}\,du=\tau/\kappa-(1-e^{-\kappa\tau})/\kappa^2$, and dividing by $\tau^2$
+gives $(\kappa\tau)^{-1}\bigl(1-(1-e^{-\kappa\tau})/(\kappa\tau)\bigr)$, the maturity term of \eqref{eq:heston}, which we call
+$g(\kappa\tau)$ with $g(x)=x^{-1}\bigl(1-(1-e^{-x})/x\bigr)$. In a rough volatility a shock fades like a power of time,
+$K(u)=u^{H-1/2}$: very quickly at first and then slowly, with no particular time scale. Then
+$\int_0^\tau(\tau-u)u^{H-1/2}\,du=\tau\cdot\tau^{H+1/2}/(H+\tfrac12)-\tau^{H+3/2}/(H+\tfrac32)=\tau^{H+3/2}/\bigl((H+\tfrac12)(H+\tfrac32)\bigr)$,
+and dividing by $\tau^2$ gives, up to a constant, $\tau^{H-1/2}$: the power law \eqref{eq:reg2}.
+
+\paragraph{Two stronger benchmarks.} The two kernels are related. A power law is a continuous mixture of exponentials,
+$\tau^{-\alpha}=\Gamma(\alpha)^{-1}\int_0^\infty e^{-\kappa\tau}\kappa^{\alpha-1}\,d\kappa$: a rough volatility behaves like infinitely
+many mean-reverting factors, with every speed of mean reversion at once. A model with only two well-separated speeds, one fast and one slow,
+may therefore approximate it over a limited range of maturities. This is our first benchmark. The second keeps the rough kernel but
+lets shocks fade for good after a while, by multiplying it by an exponential, $K(u)=u^{H-1/2}e^{-\lambda u}$: over horizons shorter
+than $1/\lambda$ volatility is rough, and over longer horizons it mean-reverts as in Heston. Inserting the two kernels in
+\eqref{eq:kernel} gives
+\begin{align}
+\text{two-factor Bergomi:}\quad & \psi(\tau)=c_1\,g(\kappa_1\tau)+c_2\,g(\kappa_2\tau),\label{eq:twofactor}\\
+\text{rough with mean reversion:}\quad & \psi(\tau)=A\,\tau^{-2}\int_0^\tau(\tau-u)\,u^{H-1/2}e^{-\lambda u}\,du.\label{eq:roughmr}
+\end{align}
+The first is the standard Markovian alternative to rough volatility (Bergomi, 2016), with four parameters: the size and speed of one
+fast and one slow factor. It contains Heston as the case $c_2=0$. The second uses the damped fractional kernel of Bennedsen, Lunde and
+Pakkanen (2022), with three parameters: $H$ controls the roughness at short maturities and $\lambda$ the mean reversion at long ones.
+It contains the power law as $\lambda\to0$ and Heston as $H=\tfrac12$, and it puts back, under $\mathbb Q$, the mean-reversion term of
+GJR that Section~\ref{sec:model} drops.
+
+\paragraph{How we compare them.} We fit both, like the power law and Heston, by least squares on $\log\psi$ at the same 348
+month-ends and on the same skew points as Section~\ref{sec:months}. A model with more parameters always fits at least as well, so the
+errors alone would favour two-factor Bergomi. We therefore compare the four models with the Bayesian information criterion,
+$\mathrm{BIC}=n\log(\mathrm{RSS}/n)+k\log n$, where $n$ is the number of expiries, RSS the sum of squared residuals in $\log\psi$ and
+$k$ the number of parameters; the model with the lowest BIC is preferred. The first term rewards a good fit and the second charges
+$\log n$ for each parameter: with the median of eleven expiries, an extra parameter lowers BIC only if it reduces the mean squared
+error by a factor larger than $11^{1/11}=1.24$, that is, by about a fifth. BIC treats the residuals as independent, whereas those of neighbouring expiries are probably
+correlated, so we read its choices as indicative. The second test does not depend on the number of parameters:
+each model is fitted on the expiries beyond 30 days and used to predict the skew between 7 and 30 days, the short end where rough and
+Brownian models differ most.
+
+\begin{table}[htbp]\centering
+\caption{Four models of the SPX skew term structure at 348 month-ends: median error in sample and in predicting the 7--30 day skew
+from longer expiries, and share of month-ends in which each model is chosen by BIC, by period.}
+\label{tab:benchmarks}
+\setlength{\tabcolsep}{3pt}\small
+\begin{tabular}{lccccccccc}
+\toprule
+ & & \multicolumn{2}{c}{Median error} & \multicolumn{5}{c}{Chosen by BIC (\% of month-ends)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-9}
+Model & $k$ & in sample & 7--30 d & 96--06 & 07--15 & 16--6/22 & 7/22--23 & 24--25\\\midrule
+Power law (rough) & 2 & 4.8\% & 13.8\% & 15 & 4 & 0 & 0 & 0\\
+Heston & 2 & 9.3\% & 25.5\% & 6 & 0 & 0 & 0 & 5\\
+Two-factor Bergomi & 4 & 1.9\% & 10.2\% & 60 & 54 & 76 & 72 & 90\\
+Rough + mean reversion & 3 & 2.5\% & 8.2\% & 19 & 43 & 24 & 28 & 5\\\bottomrule
+\end{tabular}
+\\[3pt]\small $k$: number of parameters. The out-of-sample error is the median over the 186 month-ends since 2007 that have two expiries
+within 30 days. Month-ends per period: 124, 108, 78, 18 and 20.
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{fig_benchmarks.pdf}
+\caption{(a) Implied $H$ within each range of maturities: slope of $\log\psi$ on $\log\tau$ plus one half, estimated separately at each
+month-end with at least three expiries in the range; points are medians, bars interquartile ranges. The dashed line is the median $H$
+of a single power law fitted to all maturities. (b) The representative day of Section~\ref{sec:day} with the power law and the two
+stronger benchmarks, and the error of each fit.}
+\label{fig:benchmarks}
+\end{figure}
+
+\paragraph{The power law is rarely the best description.} Table~\ref{tab:benchmarks} shows that, once stronger benchmarks are
+allowed, the single power law is rarely the preferred description of the skew: BIC chooses it in $6\%$ of month-ends overall, mostly
+before 2007, when few expiries are listed and a simple shape is enough, and in none since 2016. Two-factor Bergomi is chosen in $64\%$
+of month-ends and the rough model with mean reversion in $27\%$. Both fit far better than the power law, with median errors of $1.9\%$
+and $2.5\%$ against $4.8\%$: their mean squared errors are about a sixth and a quarter of that of the power law, much more than the
+fifth that their extra parameters must pay for.
+
+\paragraph{Why: the skew bends.} The reason is visible in the data, without any model. Fitting a quadratic in $\log\tau$ to each
+month-end with at least eight expiries, the quadratic term is negative in $95\%$ of the 223 months: on logarithmic axes the skew term
+structure is concave, that is, the skew falls faster and faster as maturity grows. Panel~(a) of Figure~\ref{fig:benchmarks} measures
+its slope within three ranges of maturities. Up to 2015 the implied $H$ is $0.17$ between 7 and 30 days and $0.16$ between one and three months, close to the $0.145$
+estimated from realized volatility in Section~\ref{sec:rv}; between three months and a year it falls to $0.07$. Since 2016 the last two values are
+similar, $0.14$ and $0.06$, but at the very short end the skew has flattened and the local $H$ rises to $0.27$. This does not favour a pure power law, because
+the short end is where \eqref{eq:reg2} should hold best. The single power law, with $H=0.124$, averages these regimes, so
+it is too steep at the short end and too flat at the long end. Panel~(b) shows the pattern on the representative day: the points
+bend, and the power law misses by $4.5\%$ where the two benchmarks miss by $1.6\%$ and $2.3\%$. The same bending explains the
+out-of-sample results. Fitted on the expiries beyond 30 days, the power law over-predicts the 7--30 day skew by a median of $12\%$,
+because it extends the steeper long-maturity slope to the short end, while Heston, flat at the short end, under-predicts it by about a
+fifth; the two benchmarks predict it with median errors of $10.2\%$ and $8.2\%$. The bending at long maturities is what mean
+reversion produces in Heston (Section~\ref{sec:heston}): a volatility shock partly fades before a long option expires, so the skew of
+long options falls faster. Both benchmarks contain mean reversion, which helps to explain why they fit better.
+
+\paragraph{Finding 1: a rough model with mean reversion fits the bend.} The bend rejects the single power law, that is, the simplest rough model, but not
+every rough model. The rough model with mean reversion describes the curve with a median $H$ of $0.20$, well below one half, and half of the month-ends lie between
+$0.14$ and $0.30$. The exponential part of its kernel has a half-life of about six months; shocks fade faster than this, because the power-law part also decays.
+Mean reversion is therefore not negligible at the longer option maturities under $\mathbb Q$, even though GJR find it negligible over the horizons of
+Section~\ref{sec:rv} under $\mathbb P$. A change of measure can alter the speed of mean reversion, but not the roughness of the paths, so the two estimates of $H$ should
+agree. The $0.20$ from options is instead higher than the $0.145$ from realized volatility, and if the averaging bias outweighs the noise bias, the $H$ of spot
+volatility is lower still, which would widen the gap (Section~\ref{sec:check3}). We do not explain this gap. In July
+2022--December 2023 the same model implies $H\approx0.43$, against $0.27$ for the single power law of Section~\ref{sec:months}, which
+averages the short end with the steeper long end: in that period the short end of the skew was close to that of a Brownian
+volatility, in line with the flattening of the very short end documented by Guyon and El Amrani (2023).
+
+\paragraph{Finding 2: a model without roughness fits as well.} Beating Heston, however, does not prove roughness. Two-factor Bergomi,
+which has no roughness at all, describes the same curve at least as well: BIC chooses it in $64\%$ of month-ends. It combines a
+fast factor, with a median half-life of about 8 days, and a slow one of about 170 days. Two readings are possible. In the first, the fast factor is a Markovian approximation to roughness: part of each shock fades
+within days and the rest lingers for months, as in a rough volatility. The 15-day half-life required by the mean-reverting alternative of Check~3 plays
+the same role. In the second, a Markovian model with a fast factor is simply a good description of the SPX skew: Abi Jaber and Li
+(2025) find, as we do, that the power law is too steep at short maturities and too flat at long ones, and that two-factor Markovian
+models fit SPX smiles better than their rough counterparts. Neither reading can be rejected with these data: BIC prefers two-factor Bergomi, while out of sample
+the rough model with mean reversion predicts the short end better in $60\%$ of month-ends, a share that falls to $51\%$ with a narrower
+parabola window (see below).
+
+\paragraph{Robustness.} Two results are robust and one is not. Narrowing the window of Step~3 from $1.5$ to
+$1.0\,\sigma_{ATM}\sqrt\tau$, which shortens the range of strikes most at long maturities, leaves the concavity and the model choice
+unchanged: before 2016 the local $H$ is $0.18$, $0.14$ and $0.06$ in the three ranges, and BIC chooses the power law in $4\%$ of
+month-ends. The ranking of the two benchmarks out of sample, instead, is not robust: the rough model with mean reversion predicts
+better than two-factor Bergomi in $60\%$ of month-ends with the original window but in $51\%$ with the narrower one.
+
+\paragraph{What the options can and cannot tell us.} Option prices are consistent with a rough volatility, provided mean
+reversion is added, but they are equally consistent with a volatility that is not rough and has a fast
+factor, with a half-life of about 8 days. Neither source settles the question alone: in realized volatility we rejected only the
+simplest smooth alternatives (Section~\ref{sec:check3}), and in option prices a smooth alternative fits as well as a rough one.%
+
+%======================================================================== 5
+\section{Conclusion}\label{sec:conclusion}
+
+We asked whether the volatility of the S\&P\,500 is rough and whether a rough model describes SPX option prices better than
+Heston. Starting from the defining property of the fractional Brownian motion, $\Var(B^H_{t+\Delta}-B^H_t)=\Delta^{2H}$, we derived
+three predictions and tested each of them; Table~\ref{tab:summary} collects the results. In realized volatility, the mean squared
+change of log-volatility grows with the horizon as $\Delta^{0.29}$, which gives $\hat H=0.145$. The correlation between consecutive
+daily changes is consistent with this value, the estimator recovers the true $H$ on simulated paths, and the three smooth alternatives we simulate, with
+measurement noise and at most one mean-reverting factor, do not reproduce the estimate. In option prices, the power law that a rough volatility predicts
+fits the at-the-money skew better than the Heston shape in four months out of five, and implies a median $H$ of $0.124$.
+
+\begin{table}[htbp]\centering
+\caption{Summary of the evidence: the three predictions of Section~\ref{sec:theory} and their tests.}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lll}
+\toprule
+Prediction & Test & Result\\\midrule
+1. Changes grow like $\Delta^{H}$ & slope of $\log m(\Delta)$ on $\log\Delta$ & $\hat H=0.145\pm0.009$\\
+2. Correlation $2^{2H-1}-1$ & measured vs implied by $\hat H$ & $-0.397$ vs $-0.389$\\
+3. Skew $\propto\tau^{H-1/2}$ & slope of $\log\psi$ on $\log\tau$ & median $\hat H=0.124$\\
+3$'$. Stronger models & BIC, out of sample & power law best in 6\% of months;\\
+ & & rough + MR: median $\hat H=0.20$;\\
+ & & two-factor Bergomi fits as well\\\bottomrule
+\end{tabular}
+\end{table}
+
+Against stronger benchmarks, however, the skew term structure is not a single straight line. It bends in 95\% of the month-ends with at least eight expiries.
+Up to 2015 the local $H$ is about $0.17$ below three months, and since 2016 it rises to $0.27$ at the shortest maturities; beyond three months it is below $0.1$ in both periods.
+The bend rejects the simplest rough model. A rough volatility with mean reversion describes it with a median $H$ of $0.20$. A two-factor Bergomi model, which has no roughness,
+describes it equally well with a fast factor whose half-life is about a week, and the data cannot tell the two apart.
+
+Is volatility rough? Our answer is a qualified yes. In both sources the volatility of the S\&P\,500 behaves far more like a rough
+process than like the Brownian volatility of Heston: every estimate of $H$ we obtain, $0.145$ from realized volatility and between
+$0.12$ and $0.20$ from option prices, is far below $0.5$, and the simplest smooth alternatives fail in both. Heston, the model of the
+course, is not an adequate description of either the dynamics or the skew of the index.
+
+Roughness is not the whole story, however. Over months mean reversion matters, and the two sources do not fully agree on the value of
+$H$: the $0.20$ of the rough model with mean reversion is above the $0.145$ of realized volatility, although $H$ should be the same
+under the physical and the pricing measure. Nor do the data single out roughness as the only explanation. In option prices a
+two-factor Markovian model with a very fast factor fits as well as a rough one, and in realized volatility we test only models with a
+single mean-reverting factor; whether two factors can reproduce the estimate is the test that would separate the two readings, and
+we leave it open. Our reading of the evidence is that roughness is a real feature of SPX volatility at short horizons, and that any
+model that describes the index must contain either roughness or a very fast factor alongside slow mean reversion.
+
+These conclusions have limits. Realized variance measures volatility with error, and measurement error can make a series look
+rougher than it is (Cont and Das, 2024). Our third check considers only errors that are independent over time, not errors that are
+correlated.
+Realized variance also averages volatility over the trading day, which biases $\hat H$ upwards (GJR, Section 3.4), whereas noise biases it downwards; we do not
+measure the net effect. Our option
+data start at seven days to expiry, which excludes the very short maturities where rough and Brownian models differ most.
+All the skew shapes we compare are first-order approximations rather than full calibrations of each model to the
+whole smile. A natural extension is to calibrate a rough pricing model, such as the rough Bergomi model of Bayer, Friz and Gatheral
+(2016) extended with mean reversion, with the value of $H$ found here and to compare its pricing errors with those of a fully calibrated
+Heston and two-factor Bergomi model, including the 1--6 day expiries listed since 2022.
+
+%======================================================================== appendix
+\appendix
+\section{Data and Code}
+We use two data sets. The option data are end-of-day quotes of S\&P\,500 index options (SPX) from OptionMetrics, from January 1996
+to August 2025, with the best bid, best ask and strike of every listed option. The realized volatility is the Oxford-Man Institute
+5-minute realized variance of the S\&P\,500, from January 2000 to March 2020, taken from the archive in the R package \texttt{rumidas}
+because the Oxford-Man website is no longer online. The Python code that reproduces every figure and number in this report is
+available in a GitHub repository: \url{https://github.com/Dvdsccn03/rough-volatility}.
+The comparison of Section~\ref{sec:benchmarks} is produced by \texttt{code/benchmarks.py}, which uses the same skew points as
+Section~\ref{sec:skew}.
+Appendix~\ref{app:derivations} derives the results that Sections~\ref{sec:theory}--\ref{sec:skew} use without proof.
+
+%======================================================================== appendix B
+\section{Technical Derivations}\label{app:derivations}
+\setcounter{equation}{0}\renewcommand{\theequation}{B.\arabic{equation}}
+This appendix collects the derivations behind statements that the report uses without proof, and checks each result against the
+values quoted in the main text.
+
+%------------------------------------------------------------------------
+\subsection{How much of a shock is reversed}\label{app:reversal}
+Section~\ref{sec:result} of the report states that each daily move of log-volatility is partly reversed in the following days, by $39\%$ on the
+next day and by at most a half in total. Let $X=B^H_1-B^H_0$ be today's increment of an fBm and $Y_k=B^H_{1+k}-B^H_1$ the
+cumulative increment over the next $k$ days. Applying the identity $\Var(U+V)=\Var U+\Var V+2\Cov(U,V)$ to $U=X$, $V=Y_k$, whose
+sum is the increment $B^H_{1+k}-B^H_0$, and using \eqref{eq:key} for each variance,
+\begin{equation}\label{eq:covXY}
+\Cov(X,Y_k)=\tfrac12\left[(k+1)^{2H}-1-k^{2H}\right].
+\end{equation}
+Since the process is Gaussian and $\Var X=1$, the best prediction of the next $k$ days given today's move is linear,
+$\E[Y_k\mid X]=\beta_k X$ with $\beta_k=\Cov(X,Y_k)$. The factor $\nu$ of \eqref{eq:model} multiplies $X$ and $Y_k$ alike and cancels, so the
+same $\beta_k$ applies to log-volatility. For $k=1$, $\beta_1=2^{2H-1}-1$, the correlation \eqref{eq:rho}. As $k$ grows,
+$(k+1)^{2H}-k^{2H}\approx 2H\,k^{2H-1}$, which tends to zero when $H<\tfrac12$, so
+\begin{equation}\label{eq:reversal}
+\beta_k\;\longrightarrow\;-\tfrac12 \qquad (k\to\infty).
+\end{equation}
+Because $(k+1)^{2H}-k^{2H}$ decreases in $k$ when $2H<1$, $\beta_k$ falls monotonically from $\beta_1$ to $-\tfrac12$: the expected
+reversal grows with the horizon but never exceeds half of the original move. With $\hat H=0.145$ the expected reversal is $38.9\%$
+after one day, $45.7\%$ after five, $48.3\%$ after twenty and $49.7\%$ after a year of trading days. For a Brownian motion
+($H=\tfrac12$) every $\beta_k$ is zero.
+
+%------------------------------------------------------------------------
+\subsection{Why Check 1 is a consistency check}\label{app:check1}
+The correlation of consecutive changes is a function of the first two points of the regression of Section~\ref{sec:estimator}, whatever the model.
+Let $\Delta x_t=x_{t+1}-x_t$ be a stationary series of daily changes with mean zero and $m(\Delta)$ the mean squared change over
+$\Delta$ days. The two-day change is the sum of two consecutive one-day changes, so
+\[
+m(2)=\Var(\Delta x_t+\Delta x_{t+1})=2\,m(1)+2\Cov(\Delta x_t,\Delta x_{t+1}),
+\]
+and dividing the covariance by $m(1)$ gives
+\begin{equation}\label{eq:rhom}
+\Corr(\Delta x_t,\Delta x_{t+1})=\frac{m(2)}{2\,m(1)}-1 .
+\end{equation}
+For an fBm, $m(2)/m(1)=2^{2H}$ and \eqref{eq:rhom} reduces to \eqref{eq:rho}. On the data, $\hat m(1)=0.1177$ and the mean squared two-day
+change over all 5,077 overlapping pairs is $0.1420$, so \eqref{eq:rhom} gives $0.1420/0.2354-1=-0.397$, the measured correlation. The
+same two points imply on their own $\hat H=\tfrac12\log_2(0.1420/0.1177)=0.135$, while the regression without them gives $0.144$. The
+correlation therefore tests whether the two shortest horizons lie on the line fitted up to fifty days; it is not independent of that line.
+
+%------------------------------------------------------------------------
+\subsection{Mean reversion also lowers the slope}\label{app:ou}
+Section~\ref{sec:pred1} states that a slope below one in \eqref{eq:reg1} is not by itself proof of roughness. Consider a smooth, mean-reverting
+log-volatility: an Ornstein--Uhlenbeck process with speed $\kappa$ and stationary variance $v$, $x_t=\bar x+\int_{-\infty}^t
+e^{-\kappa(t-s)}\sigma\,dW_s$. Its autocovariance is $v\,e^{-\kappa\Delta}$, so
+\begin{equation}\label{eq:mou}
+m(\Delta)=\Var(x_{t+\Delta})+\Var(x_t)-2\Cov(x_{t+\Delta},x_t)=2v\left(1-e^{-\kappa\Delta}\right).
+\end{equation}
+The local slope of $\log m$ on $\log\Delta$, which would be $2H$ for an fBm, is
+\begin{equation}\label{eq:slopeou}
+\frac{d\log m}{d\log\Delta}=\frac{\kappa\Delta\,e^{-\kappa\Delta}}{1-e^{-\kappa\Delta}}=\frac{z}{e^{z}-1},\qquad z=\kappa\Delta .
+\end{equation}
+It equals one for $z\to0$, where the process is locally Brownian, and falls towards zero as the horizon becomes long compared with
+the half-life $\ln2/\kappa$. With the 15-day half-life of Check~3, the local slope is $0.98$ at one day and $0.25$ at fifty days, and the
+regression over $\Delta=1,\dots,50$ on \eqref{eq:mou} gives $\hat H=0.36$ before any noise is added. Mean reversion alone therefore
+lowers the estimate well below $0.5$; it bends the line, whereas roughness lowers its slope at every horizon.
+
+%------------------------------------------------------------------------
+\subsection{Measurement noise}\label{app:noise}
+\paragraph{Effect on the two statistics.} Let the observed log-volatility be $y_t=x_t+\varepsilon_t$, with $\varepsilon_t$
+independent of $x$ and over time, with variance $s^2$. Each change contains two errors, so
+\begin{equation}\label{eq:mnoise}
+m_y(\Delta)=m_x(\Delta)+2s^2 ,
+\end{equation}
+and consecutive changes share $\varepsilon_{t+1}$ with opposite signs, which adds $-s^2$ to their covariance:
+\begin{equation}\label{eq:rhonoise}
+\Corr(\Delta y_t,\Delta y_{t+1})=\frac{\Cov(\Delta x_t,\Delta x_{t+1})-s^2}{m_x(1)+2s^2}.
+\end{equation}
+For a Brownian volatility the first covariance is zero, and \eqref{eq:rhonoise} equals minus half of the noise share
+$q=2s^2/m_y(1)$ reported in Table~\ref{tab:noise}. A share of $11\%$ gives $-0.05$, and a share of $79\%$ gives $-0.40$, the two values in the table.
+Matching the measured $-0.397$ with a Brownian volatility thus requires that noise account for about four fifths of the daily variance.
+
+\paragraph{Size of the noise.} If volatility is constant within the day and the $n=78$ five-minute returns are Gaussian with
+variance $\sigma^2/n$, realized variance is $\text{RV}=(\sigma^2/n)\sum_{i=1}^n z_i^2$ with independent standard normal $z_i$, so
+$\E\,\text{RV}=\sigma^2$ and $\Var\,\text{RV}=2\sigma^4/n$. By the delta method,
+\begin{equation}\label{eq:snoise}
+s^2=\Var\!\left(\tfrac12\log\text{RV}\right)\approx\frac14\cdot\frac{\Var\,\text{RV}}{\sigma^4}=\frac{1}{2n},\qquad s=\sqrt{1/156}=0.080 .
+\end{equation}
+When the variance of the five-minute returns varies within the day, $\sigma_i^2$ for $i=1,\dots,n$, the same calculation gives a
+relative variance $2\sum_i\sigma_i^4/(\sum_i\sigma_i^2)^2$. By the Cauchy--Schwarz inequality $(\sum_i\sigma_i^2)^2\le n\sum_i\sigma_i^4$,
+so this is at least $2/n$: the value $0.08$ is a lower bound.
+
+%------------------------------------------------------------------------
+\subsection{Why the roughness is the same under $\mathbb P$ and $\mathbb Q$}\label{app:girsanov}
+Section~\ref{sec:skew} uses the fact that a change of measure does not alter the roughness of volatility. The pricing measure $\mathbb Q$ is
+equivalent to $\mathbb P$: the two measures have the same events of probability zero, and therefore the same events of probability
+one. Roughness is a property that holds with probability one: an fBm path is H\"older continuous of every order below $H$ and of no
+order above it, almost surely. Such a statement keeps its probability under any equivalent measure, so the H\"older regularity of the
+volatility path, and with it $H$, is the same under $\mathbb P$ and $\mathbb Q$. By Girsanov's theorem the change of measure adds a
+drift to the Brownian motion that drives volatility, which can change its level and its speed of mean reversion; the argument above
+shows that it cannot change $H$. This is why the mean reversion found in Section~\ref{sec:benchmarks} under $\mathbb Q$ can differ from the negligible one
+under $\mathbb P$, while $H$ should agree.
+
+%------------------------------------------------------------------------
+\subsection{The skew of a forward-variance model}\label{app:kernel}
+\paragraph{First-order skew.} Section~\ref{sec:benchmarks} uses the formula \eqref{eq:kernel}. Let $\xi_t(u)$ be the forward variance at time $t$ for date
+$u$, and suppose that each forward variance responds to a shock through a kernel $K$,
+\begin{equation}\label{eq:fv}
+\frac{d\xi_t(u)}{\xi_t(u)}=\nu\,K(u-t)\,dW_t,\qquad d\langle W,Z\rangle_t=\rho\,dt,
+\end{equation}
+where $Z$ drives the index. Bergomi and Guyon (2012) expand the implied volatility in powers of the volatility of volatility. To first
+order, the at-the-money skew is
+\begin{equation}\label{eq:bg}
+\psi(\tau)\approx\frac{|C_\tau|}{2\,\hat\sigma_\tau^{3}\,\tau^{2}},\qquad
+C_\tau=\int_0^\tau\!dt\int_t^\tau\!du\;\frac{\E\left[d\log S_t\,d\xi_t(u)\right]}{dt},
+\end{equation}
+where $\hat\sigma_\tau^2\tau=\int_0^\tau\xi_0(u)\,du$ is the total variance to expiry and $C_\tau$ adds up the covariance between
+index returns and moves of the forward variances that matter for the option. With a flat initial curve, $\xi_0(u)=\sigma^2$, and to
+this order $\E[d\log S_t\,d\xi_t(u)]=\rho\,\sigma\cdot\nu\sigma^2K(u-t)\,dt$. Substituting $s=u-t$, the pairs $(t,u)$ with lag $s$
+fill an interval of length $\tau-s$, so
+\begin{equation}\label{eq:ctau}
+C_\tau=\rho\nu\sigma^3\int_0^\tau(\tau-s)\,K(s)\,ds
+\qquad\Longrightarrow\qquad
+\psi(\tau)\approx\frac{|\rho|\,\nu}{2}\cdot\frac{1}{\tau^{2}}\int_0^\tau(\tau-s)\,K(s)\,ds ,
+\end{equation}
+which is \eqref{eq:kernel} with its constant. The level of volatility cancels, as in the heuristic \eqref{eq:heur}. The flat initial curve is the
+assumption, noted in Section~\ref{sec:heston}, that the current variance is close to its long-run level.
+
+\paragraph{Heston.} In Heston, $d\xi_t(u)=e^{-\kappa(u-t)}\,\xi\sqrt{v_t}\,dW_t$. With $v_t\approx\bar v$ this is \eqref{eq:fv} with
+$K(s)=e^{-\kappa s}$ and $\nu=\xi/\bar\sigma$. The integral is
+$\int_0^\tau(\tau-s)e^{-\kappa s}ds=\tau/\kappa-(1-e^{-\kappa\tau})/\kappa^2$, so \eqref{eq:ctau} gives
+\begin{equation}\label{eq:hestonB}
+\psi(\tau)\approx\frac{|\rho|\,\xi}{2\bar\sigma}\;g(\kappa\tau),\qquad g(z)=\frac1z\left(1-\frac{1-e^{-z}}{z}\right),
+\end{equation}
+which is \eqref{eq:heston}. Expanding $e^{-z}$ to second order gives $g(z)\to\tfrac12$ as $z\to0$, and $g(z)\approx1/z$ for large $z$: the
+Heston skew is flat at short maturities and falls like $1/\tau$ at long ones.
+
+\paragraph{Power law.} With $K(s)=s^{H-1/2}$ and $a=H+\tfrac12>0$,
+$\int_0^\tau(\tau-s)s^{a-1}ds=\tau^{a+1}\left(\tfrac1a-\tfrac1{a+1}\right)=\tau^{a+1}/\bigl(a(a+1)\bigr)$, so
+\begin{equation}\label{eq:plB}
+\psi(\tau)\approx\frac{|\rho|\,\nu}{2\,a(a+1)}\;\tau^{H-1/2},
+\end{equation}
+the power law \eqref{eq:reg2}. The derivation requires $a>0$, that is $H>-\tfrac12$; values of $H$ between $-\tfrac12$ and $0$, which occur in
+seven month-ends of Section~\ref{sec:months}, give a valid kernel but not a Hurst exponent of an fBm.
+
+\paragraph{A power law as a mixture of exponentials.} Section~\ref{sec:benchmarks} uses the identity
+\begin{equation}\label{eq:mixture}
+\tau^{-\alpha}=\frac{1}{\Gamma(\alpha)}\int_0^\infty e^{-\kappa\tau}\kappa^{\alpha-1}\,d\kappa,\qquad\alpha>0 .
+\end{equation}
+Substituting $y=\kappa\tau$ turns the integral into $\tau^{-\alpha}\int_0^\infty e^{-y}y^{\alpha-1}dy=\tau^{-\alpha}\,\Gamma(\alpha)$.
+Applied to the kernel, $s^{H-1/2}$ is a weighted sum of exponentials $e^{-\kappa s}$ over every speed $\kappa$, with weights
+$\kappa^{-H-1/2}/\Gamma(\tfrac12-H)$ when $H<\tfrac12$: a rough volatility behaves like infinitely many Heston factors at once.
+Since \eqref{eq:ctau} is linear in $K$, its skew is the same mixture of Heston shapes.
+
+\paragraph{Two-factor Bergomi.} With $K(s)=w_1e^{-\kappa_1s}+w_2e^{-\kappa_2s}$, linearity of \eqref{eq:ctau} gives
+$\psi(\tau)=c_1g(\kappa_1\tau)+c_2g(\kappa_2\tau)$, equation~\eqref{eq:twofactor}, with $c_i$ proportional to $w_i$. It contains Heston as $c_2=0$ and
+is the discrete counterpart of \eqref{eq:mixture} with two speeds.
+
+\paragraph{Rough volatility with mean reversion.} With $K(s)=s^{a-1}e^{-\lambda s}$, write the lower incomplete gamma function
+$\gamma(b,z)=\int_0^z y^{b-1}e^{-y}dy$. Substituting $y=\lambda s$,
+$\int_0^\tau s^{a-1}e^{-\lambda s}ds=\lambda^{-a}\gamma(a,\lambda\tau)$ and $\int_0^\tau s^{a}e^{-\lambda s}ds=\lambda^{-a-1}\gamma(a+1,\lambda\tau)$, so
+\begin{equation}\label{eq:roughmrB}
+\psi(\tau)=\frac{A}{\tau^2}\int_0^\tau(\tau-s)s^{a-1}e^{-\lambda s}ds
+=\frac{A}{\lambda^{a+1}\tau^{2}}\Bigl[z\,\gamma(a,z)-\gamma(a+1,z)\Bigr],\qquad z=\lambda\tau ,
+\end{equation}
+the closed form of \eqref{eq:roughmr} used in \texttt{code/benchmarks.py}. Three limits confirm that it nests the other shapes. For $\lambda\to0$,
+$\gamma(b,z)\approx z^b/b$, the bracket is $z^{a+1}/\bigl(a(a+1)\bigr)$ and $\psi\propto\tau^{H-1/2}$, the power law. For $H=\tfrac12$, $a=1$
+and the kernel is $e^{-\lambda s}$, the Heston shape $g(\lambda\tau)$. For $\lambda\tau$ large, $z\gamma(a,z)$ dominates and tends to
+$z\,\Gamma(a)$, so $\psi\approx A\,\Gamma(a)\lambda^{-a}/\tau$: at long maturities the skew falls like $1/\tau$, as in Heston. The half-life
+$\ln2/\lambda$ reported in Section~\ref{sec:benchmarks} refers to the exponential factor only; the power-law factor makes a shock fade faster than that.
+
+%------------------------------------------------------------------------
+\subsection{The information criterion}\label{app:bic}
+For a model with $k$ parameters fitted by least squares to $n$ points with Gaussian residuals of unknown variance, the maximised
+log-likelihood, with the variance replaced by its estimate $\mathrm{RSS}/n$, is $-\tfrac n2\log(\mathrm{RSS}/n)$ plus a constant. The
+Bayesian information criterion is minus twice this plus a charge of $\log n$ per parameter:
+\begin{equation}\label{eq:bic}
+\mathrm{BIC}=n\log(\mathrm{RSS}/n)+k\log n .
+\end{equation}
+A model with one more parameter and residual sum of squares $\mathrm{RSS}'$ has the lower BIC when
+$n\log(\mathrm{RSS}'/n)+(k+1)\log n<n\log(\mathrm{RSS}/n)+k\log n$, that is, when
+\begin{equation}\label{eq:bicthr}
+\frac{\mathrm{RSS}}{\mathrm{RSS}'}>n^{1/n}.
+\end{equation}
+With the median of $n=11$ expiries, $11^{1/11}=1.24$: an extra parameter must cut the mean squared error by about a fifth. The
+derivation treats the $n$ residuals as independent. If the residuals of neighbouring expiries are positively correlated, the
+effective number of observations is smaller than $n$, and BIC rewards extra parameters too easily; this is why the report reads its
+choices as indicative.
+
+%------------------------------------------------------------------------
+\subsection{Concavity and the local Hurst exponent}\label{app:local}
+On logarithmic axes, the power law \eqref{eq:reg2} is a straight line with slope $H-\tfrac12$. For any skew curve, the local slope
+$d\log\psi/d\log\tau$ defines a local Hurst exponent, $H(\tau)=\tfrac12+d\log\psi/d\log\tau$, which is constant only for a power law.
+Fitting $\log\psi=b_0+b_1\log\tau+b_2(\log\tau)^2$ gives a local slope $b_1+2b_2\log\tau$, which falls with maturity when $b_2<0$: the
+curve is concave and the local $H$ declines with maturity. This is the test of Section~\ref{sec:benchmarks} ($b_2<0$ in $95\%$ of the 223 month-ends with
+at least eight expiries), and panel~(a) of Figure~\ref{fig:benchmarks} estimates $H(\tau)$ by a separate regression within each range of maturities. The
+same reasoning explains the bias of the single power law out of sample: fitted on maturities beyond 30 days, where the local slope is
+steeper, it extends that slope to the short end and over-predicts the 7--30 day skew. Mean reversion produces exactly this concavity:
+by \eqref{eq:roughmrB} and \eqref{eq:hestonB}, the slope of any kernel with an exponential factor tends to $-1$, that is $H(\tau)\to-\tfrac12$,
+at long maturities.
+
+%------------------------------------------------------------------------
+
+%======================================================================== references
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begingroup
+\setlength{\parindent}{0pt}
+\bib{Abi Jaber, E. and Li, S. (2025). Volatility models in practice: rough, path-dependent or Markovian? \emph{Mathematical Finance}, 35(4), 796--817.}
+\bib{Alòs, E., León, J. A. and Vives, J. (2007). On the short-time behavior of the implied volatility for jump-diffusion models with stochastic volatility. \emph{Finance and Stochastics}, 11(4), 571--589.}
+\bib{Bayer, C., Friz, P. and Gatheral, J. (2016). Pricing under rough volatility. \emph{Quantitative Finance}, 16(6), 887--904.}
+\bib{Bennedsen, M., Lunde, A. and Pakkanen, M. S. (2022). Decoupling the short- and long-term behavior of stochastic volatility. \emph{Journal of Financial Econometrics}, 20(5), 961--1006.}
+\bib{Bergomi, L. (2016). \emph{Stochastic Volatility Modeling}. Chapman \& Hall/CRC.}
+\bib{Bergomi, L. and Guyon, J. (2012). Stochastic volatility's orderly smiles. \emph{Risk}, May 2012, 60--66.}
+\bib{Black, F. (1976). The pricing of commodity contracts. \emph{Journal of Financial Economics}, 3(1--2), 167--179.}
+\bib{Cont, R. and Das, P. (2024). Rough volatility: fact or artefact? \emph{Sankhy\=a B}, 86(1), 191--223.}
+\bib{Fukasawa, M. (2017). Short-time at-the-money skew and rough fractional volatility. \emph{Quantitative Finance}, 17(2), 189--198.}
+\bib{Gatheral, J. (2006). \emph{The Volatility Surface: A Practitioner's Guide}. Wiley.}
+\bib{Gatheral, J., Jaisson, T. and Rosenbaum, M. (2018). Volatility is rough. \emph{Quantitative Finance}, 18(6), 933--949.}
+\bib{Guyon, J. and El Amrani, M. (2023). Does the term structure of the at-the-money skew really follow a power law? \emph{Risk}, August 2023.}
+\bib{Heston, S. L. (1993). A closed-form solution for options with stochastic volatility with applications to bond and currency options. \emph{Review of Financial Studies}, 6(2), 327--343.}
+\endgroup
+
+\end{document}
